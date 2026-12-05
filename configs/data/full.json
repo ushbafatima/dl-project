@@ -1,0 +1,78 @@
+{
+  "name": "full",
+  "seed": 2026,
+  "shard_size": 25000,
+  "splits": {
+    "train": {
+      "n": 500000
+    },
+    "train_aug": {
+      "n": 500000,
+      "sim": {
+        "observation": {
+          "p_inner_bias": 0.5,
+          "p_noncircular": 0.5,
+          "error_misestimate_dex": 0.1
+        }
+      }
+    },
+    "val": {
+      "n": 20000
+    },
+    "test": {
+      "n": 20000
+    },
+    "test_dc14": {
+      "n": 5000,
+      "sim": {
+        "halo": {
+          "families": [
+            "dc14"
+          ],
+          "family_weights": [
+            1.0
+          ],
+          "exact_family_profiles": true
+        }
+      }
+    },
+    "test_exact": {
+      "n": 5000,
+      "sim": {
+        "halo": {
+          "families": [
+            "nfw",
+            "einasto",
+            "burkert",
+            "pseudo_isothermal",
+            "core_nfw"
+          ],
+          "family_weights": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "exact_family_profiles": true
+        }
+      }
+    },
+    "test_inner_bias": {
+      "n": 5000,
+      "sim": {
+        "observation": {
+          "p_inner_bias": 1.0
+        }
+      }
+    },
+    "test_noncircular": {
+      "n": 5000,
+      "sim": {
+        "observation": {
+          "p_noncircular": 1.0
+        }
+      }
+    }
+  }
+}
