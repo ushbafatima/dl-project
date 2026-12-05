@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cuspcore"
+version = "0.1.0"
+description = "Neural posterior inference of cusp and core dark matter profiles from galaxy rotation curves"
+requires-python = ">=3.10"
+dependencies = ["numpy", "scipy", "matplotlib", "pandas", "torch", "zuko"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

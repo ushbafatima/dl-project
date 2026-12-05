@@ -1,0 +1,9 @@
+# CPU wheel locally: pip install torch --index-url https://download.pytorch.org/whl/cpu
+# Kaggle images already ship a CUDA torch build.
+torch>=2.2
+numpy>=1.26
+scipy>=1.11
+matplotlib>=3.8
+pandas>=2.1
+zuko>=1.1
+pytest>=8.0

@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# leading slash: only the top-level folders, not src/cuspcore/data
+/data/
+/outputs/
+*.pt
+*.npz
