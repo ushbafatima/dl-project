@@ -26,6 +26,9 @@ pytest
 |---|---|---|
 | Simulator validation (realism against SPARC, spline accuracy) | `python scripts/check_simulator.py` | `outputs/simulator_checks/` |
 | Simulated datasets (debug / full) | `python scripts/generate_data.py --config configs/data/small.json` (or `full.json`) | `data/sims/<name>/` |
+| Train one model | `python scripts/train.py --config configs/experiments/transformer_nsf.json` | `outputs/runs/<name>/best.pt`, `history.json` |
+| Evaluate on all simulated test splits | `python scripts/evaluate.py --run outputs/runs/transformer_nsf` | `outputs/runs/<name>/metrics.json` |
+| Full sweep on a Kaggle GPU | `bash kaggle/run_sweep.sh full transformer_nsf cnn_nsf ...` | `/kaggle/working/runs/` |
 
 All scripts take a `--seed` and write their numbers to a `metrics.json` next to the figures.
 Datasets are fully determined by their config: every shard has its own seed, so the output is
@@ -37,14 +40,34 @@ errors, for the augmentation ablation), `val`, `test`, and stress tests `test_dc
 halo family), `test_exact` (analytic profiles the spline only approximates),
 `test_inner_bias` and `test_noncircular`.
 
+## Models
+
+Every model is an encoder that compresses a curve into a 64-number summary, followed by a
+conditional density head over the 13 parameters (halo density at 1 kpc, 8 monotone slope
+knots, disk and bulge M/L, distance factor, inclination offset).
+
+| Encoders | Heads |
+|---|---|
+| `transformer`: self-attention over points, attention pooling | `nsf`: neural spline flow |
+| `deepset`: per-point MLP, mean and max pooling | `realnvp`: affine coupling flow |
+| `cnn`: residual 1D CNN on a 32-bin radial grid | `mdn`: Gaussian mixture density network |
+| `mlp`: MLP on the same grid | `flow_matching`: flow matching with an ODE sampler |
+
+Metrics in `metrics.json`: 68% and 95% coverage per parameter, RMSE and posterior width of the
+inner slope, cusp vs core accuracy, AUC and confidently wrong rate, mean log probability of
+the true parameters.
+
 ## Repository layout
 
 ```
 src/cuspcore/
   simulator/    physics simulator (halo spline, families, baryons, observation model)
   data/         sparc loader, dataset generation, batching, network inputs
+  models/       encoders, density heads, the npe wrapper
+  training/     training loop, checkpoints
   evaluation/   metrics and figures
-configs/        dataset (and later experiment) configs
+configs/        dataset and experiment configs
+kaggle/         gpu sweep runner
 scripts/        one entry point per result
 tests/          unit tests (pytest)
 ```
