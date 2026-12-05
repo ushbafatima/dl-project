@@ -27,7 +27,8 @@ pytest
 | Simulator validation (realism against SPARC, spline accuracy) | `python scripts/check_simulator.py` | `outputs/simulator_checks/` |
 | Simulated datasets (debug / full) | `python scripts/generate_data.py --config configs/data/small.json` (or `full.json`) | `data/sims/<name>/` |
 | Train one model | `python scripts/train.py --config configs/experiments/transformer_nsf.json` | `outputs/runs/<name>/best.pt`, `history.json` |
-| Evaluate on all simulated test splits | `python scripts/evaluate.py --run outputs/runs/transformer_nsf` | `outputs/runs/<name>/metrics.json` |
+| Evaluate on all simulated test splits | `python scripts/evaluate.py --run outputs/runs/transformer_nsf` | `outputs/runs/<name>/metrics.json`, `figures/` |
+| Ablation table across runs | `python scripts/compare_runs.py outputs/runs/* --split test --out outputs/tables/ablation` | `outputs/tables/ablation.csv` |
 | Full sweep on a Kaggle GPU | `bash kaggle/run_sweep.sh full transformer_nsf cnn_nsf ...` | `/kaggle/working/runs/` |
 
 All scripts take a `--seed` and write their numbers to a `metrics.json` next to the figures.
@@ -48,14 +49,21 @@ knots, disk and bulge M/L, distance factor, inclination offset).
 
 | Encoders | Heads |
 |---|---|
-| `transformer`: self-attention over points, attention pooling | `nsf`: neural spline flow |
+| `transformer`: self-attention over points, attention pooling | `nsf`: neural spline flow (coupling; `"passes": null` for autoregressive) |
 | `deepset`: per-point MLP, mean and max pooling | `realnvp`: affine coupling flow |
 | `cnn`: residual 1D CNN on a 32-bin radial grid | `mdn`: Gaussian mixture density network |
 | `mlp`: MLP on the same grid | `flow_matching`: flow matching with an ODE sampler |
 
-Metrics in `metrics.json`: 68% and 95% coverage per parameter, RMSE and posterior width of the
-inner slope, cusp vs core accuracy, AUC and confidently wrong rate, mean log probability of
-the true parameters.
+Metrics in `metrics.json`, per test split:
+
+- accuracy: RMSE and posterior width of every parameter and of the slope at each knot, mean
+  log probability of the true parameters
+- calibration: 68% / 95% coverage, coverage error over all credible levels, SBC rank
+  uniformity (KS per parameter, Talts et al. 2018), TARP joint coverage (Lemos et al. 2023)
+- cusp vs core: accuracy, balanced accuracy, AUC, rate of confidently wrong answers
+  (wrong class with more than 95% posterior mass)
+- posterior predictive: fraction of observed points inside the 68% / 95% predictive bands
+- speed: milliseconds per galaxy for the requested number of posterior samples
 
 ## Repository layout
 

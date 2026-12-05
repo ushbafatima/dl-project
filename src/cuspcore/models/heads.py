@@ -15,7 +15,9 @@ class ZukoHead(nn.Module):
     def __init__(self, kind: str, features: int, context: int, **kwargs):
         super().__init__()
         defaults = {
-            "nsf": {"transforms": 5, "bins": 8, "hidden_features": (256, 256)},
+            # passes=2 is the coupling variant: one pass to sample instead of one per feature
+            # (8x faster here), as in durkan et al. 2019 and sbi. passes=None is autoregressive
+            "nsf": {"transforms": 5, "bins": 8, "hidden_features": (256, 256), "passes": 2},
             "realnvp": {"transforms": 8, "hidden_features": (256, 256)},
             "mdn": {"components": 8, "hidden_features": (256, 256)},
         }[kind]
