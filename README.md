@@ -25,16 +25,26 @@ pytest
 | Result | Command | Output |
 |---|---|---|
 | Simulator validation (realism against SPARC, spline accuracy) | `python scripts/check_simulator.py` | `outputs/simulator_checks/` |
+| Simulated datasets (debug / full) | `python scripts/generate_data.py --config configs/data/small.json` (or `full.json`) | `data/sims/<name>/` |
 
 All scripts take a `--seed` and write their numbers to a `metrics.json` next to the figures.
+Datasets are fully determined by their config: every shard has its own seed, so the output is
+identical for any number of worker processes. `small` (118k galaxies, about 40 s on 8 cores)
+is for local debugging, `full` (about 1.07M galaxies) is for the Kaggle runs.
+
+Dataset splits: `train`, `train_aug` (with beam smearing, non-circular motions and misestimated
+errors, for the augmentation ablation), `val`, `test`, and stress tests `test_dc14` (held-out
+halo family), `test_exact` (analytic profiles the spline only approximates),
+`test_inner_bias` and `test_noncircular`.
 
 ## Repository layout
 
 ```
 src/cuspcore/
   simulator/    physics simulator (halo spline, families, baryons, observation model)
-  data/         sparc loader
+  data/         sparc loader, dataset generation, batching, network inputs
   evaluation/   metrics and figures
+configs/        dataset (and later experiment) configs
 scripts/        one entry point per result
 tests/          unit tests (pytest)
 ```
