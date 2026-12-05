@@ -1,16 +1,17 @@
 #!/usr/bin/env bash
-# run inside a kaggle notebook cell with gpu enabled:
+# train and evaluate experiments on a kaggle gpu. normally started by scripts/kaggle_run.py,
+# or by hand in a notebook cell:
 #   !git clone -b <branch> https://github.com/ushbafatima/dl-project.git
-#   !bash dl-project/kaggle/run_sweep.sh full transformer_nsf cnn_nsf
+#   !bash dl-project/kaggle/run_sweep.sh small transformer_nsf cnn_nsf
 # arguments: dataset config name, then one or more experiment config names.
-# outputs land in /kaggle/working/runs, so "save version" keeps them.
+# results go to /kaggle/working/runs (kept as notebook output), data to /tmp (not kept).
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
 pip install -q -e . zuko
 
 DATA_NAME="$1"; shift
-DATA_DIR="/kaggle/working/sims/${DATA_NAME}"
+DATA_DIR="/tmp/sims/${DATA_NAME}"
 if [ ! -f "${DATA_DIR}/stats.json" ]; then
   python scripts/generate_data.py --config "configs/data/${DATA_NAME}.json" --out "${DATA_DIR}"
 fi
@@ -21,4 +22,6 @@ for EXP in "$@"; do
   python scripts/train.py --config "configs/experiments/${EXP}.json" --data-dir "${DATA_DIR}" \
     --out "${OUT}" --resume --set max_minutes=${MAX_MINUTES:-600}
   python scripts/evaluate.py --run "${OUT}" --data-dir "${DATA_DIR}"
+  # sample caches are large, metrics and figures are enough to download
+  rm -rf "${OUT}/samples" "${OUT}/last.pt"
 done

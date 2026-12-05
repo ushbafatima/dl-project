@@ -20,6 +20,14 @@ python scripts/download_sparc.py
 pytest
 ```
 
+## Running on Kaggle
+
+1. `pip install -e ".[kaggle]"`, then create an API token (kaggle.com > Settings > API) and
+   save it as `~/.kaggle/kaggle.json`. Phone verification is needed for GPU and internet.
+2. Push your branch to GitHub, the Kaggle job clones it.
+3. `python scripts/kaggle_run.py push --data small --experiments transformer_nsf --branch <branch>`
+4. `python scripts/kaggle_run.py status ...` until it says complete, then `fetch ...`.
+
 ## Reproducing results
 
 | Result | Command | Output |
@@ -29,7 +37,7 @@ pytest
 | Train one model | `python scripts/train.py --config configs/experiments/transformer_nsf.json` | `outputs/runs/<name>/best.pt`, `history.json` |
 | Evaluate on all simulated test splits | `python scripts/evaluate.py --run outputs/runs/transformer_nsf` | `outputs/runs/<name>/metrics.json`, `figures/` |
 | Ablation table across runs | `python scripts/compare_runs.py outputs/runs/* --split test --out outputs/tables/ablation` | `outputs/tables/ablation.csv` |
-| Full sweep on a Kaggle GPU | `bash kaggle/run_sweep.sh full transformer_nsf cnn_nsf ...` | `/kaggle/working/runs/` |
+| Train on a Kaggle GPU from the terminal | `python scripts/kaggle_run.py push --data small --experiments transformer_nsf` then `fetch` | `outputs/runs/<name>/` |
 
 All scripts take a `--seed` and write their numbers to a `metrics.json` next to the figures.
 Datasets are fully determined by their config: every shard has its own seed, so the output is
