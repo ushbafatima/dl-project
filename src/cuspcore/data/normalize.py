@@ -19,7 +19,3 @@ class Normalizer:
 
     def context(self, ctx: torch.Tensor) -> torch.Tensor:
         return (ctx - self.context_mean) / self.context_std
-
-    def log_det_jacobian(self) -> torch.Tensor:
-        """add to a log density in standardized space to get it in theta space (negated)."""
-        return torch.log(self.theta_std).sum()
