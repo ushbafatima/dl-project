@@ -70,7 +70,7 @@ def _simulate_batch(n: int, rng: np.random.Generator, cfg: SimConfig) -> dict[st
         nuis.log10_dist_factor, nuis.delta_inc,
     ])
     out = {
-        "radius": r_obs, "v_obs": v_obs, "e_v_obs": errors,
+        "radius": r_obs, "v_obs": v_obs, "e_v_obs": errors, "v_model": v_model,
         "v_gas": to_catalog(v2_gas), "v_disk": to_catalog(v2_disk), "v_bulge": to_catalog(v2_bulge),
         "n_points": n_points.astype(np.int16),
         "context": np.column_stack([nuis.inc_obs, nuis.inc_err, nuis.rel_dist_err]),
