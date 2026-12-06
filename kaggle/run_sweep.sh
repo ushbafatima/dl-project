@@ -4,7 +4,8 @@
 #   !git clone -b <branch> https://github.com/ushbafatima/dl-project.git
 #   !bash dl-project/kaggle/run_sweep.sh small transformer_nsf cnn_nsf
 # arguments: dataset config name, then one or more experiment config names.
-# results go to /kaggle/working/runs (kept as notebook output), data to /tmp (not kept).
+# results go to $OUT_ROOT (default /kaggle/working/runs, kept as notebook output), data to /tmp.
+# on colab: OUT_ROOT=/content/runs bash kaggle/run_sweep.sh small cnn_nsf
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -17,7 +18,7 @@ if [ ! -f "${DATA_DIR}/stats.json" ]; then
 fi
 
 for EXP in "$@"; do
-  OUT="/kaggle/working/runs/${EXP}"
+  OUT="${OUT_ROOT:-/kaggle/working/runs}/${EXP}"
   # max_minutes keeps each run inside the 12 hour session, rerun with --resume to continue
   python scripts/train.py --config "configs/experiments/${EXP}.json" --data-dir "${DATA_DIR}" \
     --out "${OUT}" --resume --set max_minutes=${MAX_MINUTES:-600}
