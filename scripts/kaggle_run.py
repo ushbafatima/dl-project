@@ -4,6 +4,10 @@
     python scripts/kaggle_run.py status --data small --experiments transformer_nsf
     python scripts/kaggle_run.py fetch --data small --experiments transformer_nsf
 
+cpu tasks (no gpu, run next to a gpu job) are named in TASKS:
+    python scripts/kaggle_run.py push --task validate_mcmc --branch feature/mcmc-baselines
+    python scripts/kaggle_run.py fetch --task validate_mcmc
+
 needs the kaggle cli (pip install -e ".[kaggle]") and credentials: KAGGLE_API_TOKEN or ~/.kaggle/kaggle.json.
 the code that runs is the pushed branch on github, so push your commits first.
 """
@@ -19,6 +23,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 REPO_URL = "https://github.com/ushbafatima/dl-project.git"
+
+# cpu tasks: data config, splits to generate, commands run from the repo root. outputs/ is kept.
+TASKS = {
+    "validate_mcmc": {"data": "small", "splits": ["val"], "commands": [
+        "python -W ignore scripts/validate_mcmc.py calibration --n 200",
+        "python -W ignore scripts/validate_mcmc.py agreement --n 12 --n-dynesty 4",
+    ]},
+}
 
 
 def kaggle_user(arg: str | None) -> str:
@@ -42,14 +54,19 @@ def kernel_slug(data: str, experiments: list[str]) -> str:
 def build(args, user: str, slug: str) -> Path:
     out = ROOT / "outputs" / "kaggle_push" / slug
     out.mkdir(parents=True, exist_ok=True)
-    job = {"repo": REPO_URL, "branch": args.branch, "data": args.data,
-           "experiments": args.experiments, "max_minutes": args.max_minutes}
-    template = (ROOT / "kaggle" / "job_template.py").read_text()
+    if args.task:
+        job = {"repo": REPO_URL, "branch": args.branch, **TASKS[args.task]}
+        template = (ROOT / "kaggle" / "task_template.py").read_text()
+    else:
+        job = {"repo": REPO_URL, "branch": args.branch, "data": args.data,
+               "experiments": args.experiments, "max_minutes": args.max_minutes}
+        template = (ROOT / "kaggle" / "job_template.py").read_text()
     (out / "job.py").write_text(template.replace("__JOB__", json.dumps(job)))
     meta = {"id": f"{user}/{slug}", "title": slug, "code_file": "job.py", "language": "python",
-            "kernel_type": "script", "is_private": True, "enable_gpu": True, "enable_internet": True,
-            "machine_shape": "NvidiaTeslaT4",
+            "kernel_type": "script", "is_private": True, "enable_gpu": not args.task, "enable_internet": True,
             "dataset_sources": [], "competition_sources": [], "kernel_sources": []}
+    if not args.task:
+        meta["machine_shape"] = "NvidiaTeslaT4"
     (out / "kernel-metadata.json").write_text(json.dumps(meta, indent=2))
     return out
 
@@ -69,6 +86,9 @@ def kaggle(*cmd: str) -> None:
 def fetch(user: str, slug: str) -> None:
     tmp = ROOT / "outputs" / "kaggle_output" / slug
     kaggle("kernels", "output", f"{user}/{slug}", "-p", str(tmp), "-o")
+    if (tmp / "outputs").exists():  # cpu task: merge its outputs/ into ours
+        shutil.copytree(tmp / "outputs", ROOT / "outputs", dirs_exist_ok=True)
+        print(f"task outputs merged into {ROOT / 'outputs'}")
     for run in (tmp / "runs").glob("*"):
         target = ROOT / "outputs" / "runs" / run.name
         if target.exists():
@@ -81,13 +101,17 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("action", choices=["push", "status", "fetch"])
     parser.add_argument("--data", default="small")
-    parser.add_argument("--experiments", nargs="+", required=True)
+    parser.add_argument("--experiments", nargs="+", default=None)
+    parser.add_argument("--task", choices=list(TASKS), default=None)
     parser.add_argument("--branch", default="main")
     parser.add_argument("--max-minutes", type=int, default=600)
     parser.add_argument("--user", default=None)
     args = parser.parse_args()
 
-    user, slug = kaggle_user(args.user), kernel_slug(args.data, args.experiments)
+    if bool(args.task) == bool(args.experiments):
+        raise SystemExit("give either --experiments or --task")
+    user = kaggle_user(args.user)
+    slug = f"cuspcore-task-{args.task}".replace("_", "-") if args.task else kernel_slug(args.data, args.experiments)
     if args.action == "push":
         kaggle("kernels", "push", "-p", str(build(args, user, slug)))
     elif args.action == "status":

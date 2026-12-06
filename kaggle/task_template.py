@@ -1,0 +1,28 @@
+# runs on a kaggle cpu session. scripts/kaggle_run.py fills in JOB and pushes this file as a script kernel.
+# makes the data splits the task needs, runs its commands, and keeps everything under outputs/ as notebook output.
+import json
+import subprocess
+
+JOB = json.loads("""__JOB__""")
+
+
+def sh(cmd: str) -> None:
+    print(f"$ {cmd}", flush=True)
+    subprocess.run(cmd, shell=True, check=True)
+
+
+if subprocess.run("git ls-remote --heads " + JOB["repo"], shell=True, capture_output=True).returncode != 0:
+    raise SystemExit("no internet in this session, check phone verification")
+sh(f"git clone --depth 1 -b {JOB['branch']} {JOB['repo']} repo")
+sh("cd repo && git log -1 --oneline")
+sh("cd repo && pip install -q -e '.[mcmc]' zuko")
+data_dir = f"data/sims/{JOB['data']}"
+sh(f"cd repo && python scripts/generate_data.py --config configs/data/{JOB['data']}.json --out {data_dir} "
+   f"--splits {' '.join(JOB['splits'])}")
+# fingerprint of the first split, to confirm it matches the local copy
+sh(f"cd repo && python -c \"import hashlib, numpy as np; from cuspcore.data.store import load_split; "
+   f"d = load_split('{data_dir}', '{JOB['splits'][0]}'); "
+   f"print('fingerprint', hashlib.sha256(np.ascontiguousarray(d['theta'][:200]).tobytes()).hexdigest()[:16])\"")
+for cmd in JOB["commands"]:
+    sh(f"cd repo && {cmd}")
+sh("cp -r repo/outputs /kaggle/working/outputs")
