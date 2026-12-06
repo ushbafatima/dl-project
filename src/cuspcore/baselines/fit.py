@@ -73,5 +73,5 @@ def fit_curve(profile_name: str, r, v, e, v_gas, v_disk, v_bulge, rng: np.random
 
     chi2 = float(np.sum(((model_velocity(best.x, profile, r, v_gas, v_disk, v_bulge) - v) / e) ** 2))
     n_free = len(best.x) - (0 if np.any(v_bulge != 0) else 1)  # bulge m/l is only free with a bulge
-    return {"params": best.x, "std": np.sqrt(np.diag(cov)), "chi2": chi2,
+    return {"params": best.x, "std": np.sqrt(np.clip(np.diag(cov), 0, None)), "chi2": chi2,
             "dof": max(len(r) - n_free, 1), "slope_samples": slope, "success": bool(best.success)}
