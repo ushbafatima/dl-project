@@ -48,6 +48,7 @@ def build(args, user: str, slug: str) -> Path:
     (out / "job.py").write_text(template.replace("__JOB__", json.dumps(job)))
     meta = {"id": f"{user}/{slug}", "title": slug, "code_file": "job.py", "language": "python",
             "kernel_type": "script", "is_private": True, "enable_gpu": True, "enable_internet": True,
+            "machine_shape": "NvidiaTeslaT4",
             "dataset_sources": [], "competition_sources": [], "kernel_sources": []}
     (out / "kernel-metadata.json").write_text(json.dumps(meta, indent=2))
     return out

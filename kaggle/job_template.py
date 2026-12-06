@@ -10,7 +10,11 @@ def sh(cmd: str) -> None:
     subprocess.run(cmd, shell=True, check=True)
 
 
-sh("nvidia-smi || true")
+# fail fast: gpu and internet need a phone-verified kaggle account
+if subprocess.run("nvidia-smi", shell=True).returncode != 0:
+    raise SystemExit("no gpu in this session, check phone verification and the accelerator setting")
+if subprocess.run("git ls-remote --heads " + JOB["repo"], shell=True, capture_output=True).returncode != 0:
+    raise SystemExit("no internet in this session, check phone verification")
 sh(f"git clone --depth 1 -b {JOB['branch']} {JOB['repo']} repo")
 sh(f"cd repo && git log -1 --oneline")
 sh(f"cd repo && MAX_MINUTES={JOB['max_minutes']} bash kaggle/run_sweep.sh {JOB['data']} {' '.join(JOB['experiments'])}")
