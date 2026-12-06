@@ -1,0 +1,24 @@
+{
+  "name": "deepset_nsf_seed2",
+  "seed": 2,
+  "data": {
+    "dir": "data/sims/small",
+    "train_split": "train",
+    "val_split": "val"
+  },
+  "model": {
+    "summary_dim": 64,
+    "encoder": {
+      "type": "deepset"
+    },
+    "head": {
+      "type": "nsf"
+    }
+  },
+  "train": {
+    "epochs": 200,
+    "batch_size": 256,
+    "lr": 0.0005,
+    "patience": 20
+  }
+}
