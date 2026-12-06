@@ -43,7 +43,12 @@ def calibration_figure(diag: dict, split: str, path: Path) -> None:
 
 
 def inner_slope_figure(samples: np.ndarray, truth: np.ndarray, split: str, path: Path, n_show: int = 600) -> None:
-    s, t = inner_slope(samples[:, :n_show]), inner_slope(truth[:n_show])
+    slope_recovery_figure(inner_slope(samples[:, :n_show]), inner_slope(truth[:n_show]), split, path)
+
+
+def slope_recovery_figure(s: np.ndarray, t: np.ndarray, split: str, path: Path, n_show: int = 600) -> None:
+    """slope samples (n, b) against the true slope (b,) at the cusp / core radius."""
+    s, t = s[:, :n_show], t[:n_show]
     lo, med, hi = np.quantile(s, [0.16, 0.5, 0.84], axis=0)
     fig, ax = plt.subplots(figsize=(4.6, 4.4))
     ax.errorbar(t, med, yerr=[med - lo, hi - med], fmt="o", ms=2.5, color=PALETTE[0], alpha=0.5, elinewidth=0.6)

@@ -20,12 +20,22 @@ COLUMNS = {
     "sbc_max_ks": lambda m: m["calibration"]["sbc_max_ks"],
     "inner_slope_rmse": lambda m: m["inner_slope"]["rmse"],
     "inner_slope_std": lambda m: m["inner_slope"]["mean_std"],
+    "inner_slope_cov68": lambda m: m["inner_slope"]["coverage_68"],
+    "inner_slope_cov95": lambda m: m["inner_slope"]["coverage_95"],
     "cusp_core_acc": lambda m: m["cusp_core"]["accuracy"],
     "cusp_core_auc": lambda m: m["cusp_core"]["auc"],
     "confidently_wrong": lambda m: m["cusp_core"]["confidently_wrong"],
     "predictive_in_68": lambda m: m["predictive"]["points_in_68"],
     "ms_per_galaxy": lambda m: m["ms_per_galaxy"],
 }
+
+
+def _get(column, split: dict):
+    # baseline fits have no joint posterior, so calibration and predictive columns stay empty
+    try:
+        return column(split)
+    except KeyError:
+        return None
 
 
 def main() -> None:
@@ -43,7 +53,7 @@ def main() -> None:
         metrics = json.loads(path.read_text())
         if args.split in metrics["splits"]:
             split = metrics["splits"][args.split]
-            rows.append({"run": metrics["run"]} | {k: f(split) for k, f in COLUMNS.items()})
+            rows.append({"run": metrics["run"]} | {k: _get(f, split) for k, f in COLUMNS.items()})
     table = pd.DataFrame(rows).set_index("run").round(4)
     print(table.to_string())
     if args.out:

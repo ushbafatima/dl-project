@@ -36,6 +36,7 @@ pytest
 | Simulated datasets (debug / full) | `python scripts/generate_data.py --config configs/data/small.json` (or `full.json`) | `data/sims/<name>/` |
 | Train one model | `python scripts/train.py --config configs/experiments/transformer_nsf.json` | `outputs/runs/<name>/best.pt`, `history.json` |
 | Evaluate on all simulated test splits | `python scripts/evaluate.py --run outputs/runs/transformer_nsf` | `outputs/runs/<name>/metrics.json`, `figures/` |
+| Classic fits (NFW, Burkert, generalized NFW) on the same test splits | `python scripts/fit_baselines.py --data-dir data/sims/small` | `outputs/runs/baseline_*/metrics.json`, `figures/` |
 | Ablation table across runs | `python scripts/compare_runs.py outputs/runs/* --split test --out outputs/tables/ablation` | `outputs/tables/ablation.csv` |
 | Train on a Kaggle GPU from the terminal | `python scripts/kaggle_run.py push --data small --experiments transformer_nsf` then `fetch` | `outputs/runs/<name>/` |
 
@@ -62,6 +63,11 @@ knots, disk and bulge M/L, distance factor, inclination offset).
 | `cnn`: residual 1D CNN on a 32-bin radial grid | `mdn`: Gaussian mixture density network |
 | `mlp`: MLP on the same grid | `flow_matching`: flow matching with an ODE sampler |
 
+Baselines: the fits most cusp / core papers use. NFW, Burkert and a generalized NFW with a free
+inner slope, each with free disk and bulge M/L (same lognormal prior as the simulator) and
+distance and inclination fixed at the catalog values. Error bars come from the curvature of the
+chi-square at the best fit. `baseline_nfw_vs_burkert` is the "cusp if NFW fits better" classifier.
+
 Metrics in `metrics.json`, per test split:
 
 - accuracy: RMSE and posterior width of every parameter and of the slope at each knot, mean
@@ -80,6 +86,7 @@ src/cuspcore/
   simulator/    physics simulator (halo spline, families, baryons, observation model)
   data/         sparc loader, dataset generation, batching, network inputs
   models/       encoders, density heads, the npe wrapper
+  baselines/    classic nfw / burkert / gnfw fits
   training/     training loop, checkpoints
   evaluation/   metrics and figures
 configs/        dataset and experiment configs
