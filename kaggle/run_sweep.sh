@@ -22,7 +22,11 @@ for EXP in "$@"; do
   # max_minutes keeps each run inside the 12 hour session, rerun with --resume to continue
   python scripts/train.py --config "configs/experiments/${EXP}.json" --data-dir "${DATA_DIR}" \
     --out "${OUT}" --resume --set max_minutes=${MAX_MINUTES:-600}
-  python scripts/evaluate.py --run "${OUT}" --data-dir "${DATA_DIR}"
+  # one process per split: gpu memory is fully released between splits
+  rm -rf "${OUT}/samples" "${OUT}/metrics.json"
+  for SPLIT in $(python -c "from cuspcore.evaluation.split_report import TEST_SPLITS; print(*TEST_SPLITS)"); do
+    python scripts/evaluate.py --run "${OUT}" --data-dir "${DATA_DIR}" --splits "${SPLIT}"
+  done
   # sample caches are large, metrics and figures are enough to download
   rm -rf "${OUT}/samples" "${OUT}/last.pt"
 done

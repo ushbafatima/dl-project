@@ -2,6 +2,8 @@
 
     python scripts/evaluate.py --run outputs/runs/transformer_nsf
 samples are cached in <run>/samples, rerun with --reuse to recompute metrics without resampling.
+each split is merged into an existing metrics.json, so splits can run as separate processes:
+    python scripts/evaluate.py --run outputs/runs/transformer_nsf --splits test_dc14
 """
 
 from __future__ import annotations
@@ -14,11 +16,9 @@ from cuspcore.data.store import load_split
 from cuspcore.evaluation import eval_figures
 from cuspcore.evaluation.plots import apply_style
 from cuspcore.evaluation.sampling import cache_path, load_samples, sample_split, save_samples
-from cuspcore.evaluation.split_report import split_report
+from cuspcore.evaluation.split_report import TEST_SPLITS, split_report
 from cuspcore.training.trainer import load_model
 from cuspcore.training.utils import pick_device, set_seed
-
-TEST_SPLITS = ("test", "test_dc14", "test_exact", "test_inner_bias", "test_noncircular")
 
 
 def main() -> None:
@@ -43,7 +43,10 @@ def main() -> None:
     fig_dir = args.run / "figures"
     fig_dir.mkdir(exist_ok=True)
 
+    metrics_path = args.run / "metrics.json"
     results = {"run": cfg["name"], "n_samples": args.n_samples, "seed": args.seed, "splits": {}}
+    if metrics_path.exists():
+        results["splits"] = json.loads(metrics_path.read_text())["splits"]
     for split in args.splits:
         data = load_split(data_dir, split, args.n_galaxies)
         path = cache_path(args.run, split)
@@ -62,7 +65,7 @@ def main() -> None:
         print(f"{split:17s} cov68 {report['mean_coverage_68']:.3f} cov95 {report['mean_coverage_95']:.3f} "
               f"tarp {cal['tarp_area']:.3f} slope rmse {report['inner_slope']['rmse']:.3f} "
               f"acc {cc['accuracy']:.3f} wrong95 {cc['confidently_wrong']:.3f} {report['ms_per_galaxy']:.1f} ms/gal")
-    (args.run / "metrics.json").write_text(json.dumps(results, indent=2))
+        metrics_path.write_text(json.dumps(results, indent=2))
 
 
 if __name__ == "__main__":

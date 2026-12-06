@@ -8,6 +8,8 @@ from .calibration import coverage_curve, coverage_error, sbc_ranks, sbc_summary,
 from .posterior_metrics import DERIVED_NAMES, posterior_metrics, with_derived
 from .predictive import predictive_curves, predictive_metrics
 
+TEST_SPLITS = ("test", "test_dc14", "test_exact", "test_inner_bias", "test_noncircular")
+
 
 def split_report(result: dict, data: dict, stats: dict, seed: int = 0, n_predictive: int = 500) -> dict:
     rng = np.random.default_rng(seed)

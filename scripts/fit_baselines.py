@@ -19,8 +19,7 @@ from cuspcore.data.store import load_split
 from cuspcore.evaluation.eval_figures import slope_recovery_figure
 from cuspcore.evaluation.plots import apply_style
 from cuspcore.evaluation.posterior_metrics import inner_slope
-
-TEST_SPLITS = ("test", "test_dc14", "test_exact", "test_inner_bias", "test_noncircular")
+from cuspcore.evaluation.split_report import TEST_SPLITS
 
 
 def main() -> None:
