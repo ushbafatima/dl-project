@@ -16,6 +16,7 @@ python -m venv .venv
 # windows: .venv\Scripts\activate    linux / mac: source .venv/bin/activate
 pip install torch --index-url https://download.pytorch.org/whl/cpu   # skip on kaggle / gpu machines
 pip install -e ".[dev]"
+pip install -e ".[mcmc]"   # only for the mcmc baselines (emcee, dynesty)
 python scripts/download_sparc.py
 pytest
 ```
