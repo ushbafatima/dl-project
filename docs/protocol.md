@@ -283,4 +283,6 @@ timing on 20 **val** galaxies. To be filled in.
 
 | date | change | reason |
 |---|---|---|
-| | | |
+| 2026-12-07 | MCMC halo amplitude sampled as log v^2 / (4 pi G) at the outermost radius instead of log rho | rho and r_s are strongly degenerate and chains mixed slowly. exact change of variables (Jacobian 1), the flat (log rho, log r_s) prior box is unchanged |
+| 2026-12-07 | 5.2 run with a batched affine-invariant sampler (the emcee stretch move, vectorized over galaxies), 32 walkers; emcee with 200 walkers (Li et al.) kept as the reference on val galaxies | emcee per galaxy took 20 to 170 s, mostly python overhead; batched is about 12x faster with the same answers on the first val galaxies. accepted only if scripts/validate_mcmc.py passes (calibration on mocks and agreement with emcee and dynesty) |
+| 2026-12-07 | bulge M/L is a parameter for every galaxy; without a bulge it only follows its prior | one parameter layout for the batch; it has no effect on the curve, so other marginals are unchanged |
