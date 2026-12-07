@@ -155,6 +155,13 @@ run once on test_noncircular and test_inner_bias with nothing changed:
   reported as depending on the circular-orbit assumption.
 Not done: a physical model of non-circular motions, asymmetric drift correction (section 16).
 
+**Outcome of (a) and (b) on val (2026-12-07, selected model, seed 0, Colab GPU).** (a) val_noncircular slope
+coverage by strength quartile: 0.662 / 0.950, 0.604 / 0.914, 0.546 / 0.854, 0.374 / 0.706; reliable up to
+strength 0.025 (rms non-circular velocity 2.5% of max |v_obs|). val_inner_bias: reliable up to 0.008.
+(b) Flags 4.0% of clean val (rule: under 5%), but unflagged galaxies on val_noncircular keep 0.577 / 0.884
+coverage (rule: within 3 points of 68 / 95). **The flag does not work** for this failure: SPARC results carry
+the caveat, and the sensitivity model (d) is the main check of which SPARC conclusions survive.
+
 ## 5. Baselines
 
 All baselines use the same galaxies as the network: the first N galaxies of each test split
@@ -194,6 +201,16 @@ is accepted for slope comparisons and the failure is reported. If the slope fail
 used until the sampler is fixed. On the test splits, where convergence is below 95% for some profiles,
 main tables use all galaxies and converged-only results are shown next to them; if a conclusion changes
 between the two, the unconverged galaxies are rerun with 150000 steps.
+
+Outcome of the 500-mock calibration (outputs/validation/sbc500, Bonferroni threshold 0.05 / 7):
+- NFW: accepted. Every quantity is inside the window (lowest: log10_ml_bulge 68% at 0.650, on the edge),
+  all KS p > 0.25, slope 0.694 / 0.958, converged 97.4%.
+- Burkert: not accepted by the rule. log10_amp 68% coverage is 0.624 (needs >= 0.65); its KS p is 0.16 and
+  the rank histogram has extra mass in the top decile (70 vs 50 expected), so the amplitude posterior sits
+  slightly low. Everything else passes, including the slope (0.684 / 0.946, KS p 0.82), converged 98.8%.
+  The rule has no exception for this case, so Burkert MCMC results are reported with this failure stated
+  next to them and are not called calibrated.
+- gNFW: pending.
 
 ### 5.3 Model comparison (dynesty)
 NFW vs Burkert Bayes factors with nested sampling: dynesty, `sample="rslice"`, `bound="multi"`,
@@ -246,7 +263,8 @@ nuisances (2 to 3), and from the profile shape assumption (3 to 4 and 5).
   test: stellar mass is M/L times luminosity and sets the halo mass, so fixing M/L also changes the halos
   (checked: only the first galaxies coincide). Comparisons between the two networks are therefore unpaired
   bootstraps over galaxies. Same architecture, epochs and seed 0 as the selected model. Metrics in (b) exclude the two M/L dimensions from "all parameters", since the network
-  cannot cover them by construction.
+  cannot cover them by construction. Log probabilities are not compared between the two networks
+  (11 vs 13 dimensions); slope coverage, RMSE and AUC are.
 - Evaluated on (a) matching data with fixed M/L, showing how much tighter gamma becomes when M/L is known,
   and (b) the standard test split, where M/L varies, showing the bias and overconfidence from wrongly
   fixing it.
@@ -260,6 +278,17 @@ nuisances (2 to 3), and from the profile shape assumption (3 to 4 and 5).
 - Out-of-distribution flag, set before looking at any posterior: number of points, radial extent, maximum
   velocity or catalog errors outside the training ranges, or a posterior predictive p-value below 0.01.
   Flagged galaxies are reported separately.
+  Exact definitions (written 2026-12-07, before any network or baseline posterior on SPARC): "training range"
+  is the min to max of the small train split (50k), edges included, for quantities measured from the curve:
+  points, last radius, first radius, max |v_obs| and median relative velocity error. Catalog values the
+  simulator draws from a fixed box use that box, edges included: inclination error 1 to 10 deg, relative
+  distance error as in the simulator. (SPARC rounds: 36 galaxies sit at exactly 10.0 deg and 16 at exactly
+  1.0 deg, on the box edges, which a finite train sample never hits exactly.) Inclination: below 25 deg
+  (the simulator's lower edge) is flagged; 89 to 90 deg is not, since sin(i) differs by under 0.02%.
+  Checked on the catalog only: all 175 galaxies lie inside every range except 7 by inclination
+  (15 to 24 deg).
+  Per-galaxy call: core if P(gamma < 0.5) >= 0.95, cusp if P(gamma > 0.8) >= 0.95, otherwise undecided;
+  P(core) and P(cusp) are reported for every galaxy. Constrained (section 10): S >= 0.75.
 - Checks: posterior predictive reproduces the observed curve; gamma and the cusp / core call agree with our
   MCMC fits and with the Li et al. 2020 catalog (agreement rate, and the disagreements listed with reasons);
   our MCMC with Li priors must reproduce Li's best-fit parameters (a check of our own code);

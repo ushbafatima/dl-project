@@ -73,6 +73,10 @@ TASKS = {
         f"python -W ignore scripts/validate_mcmc.py calibration --n 500 --seed 1 --max-steps 60000 --profiles {p} "
         f"--out outputs/validation/sbc500/{p}",
     ]} for p in ("nfw", "burkert", "gnfw")},
+    # nfw vs burkert bayes factors, protocol 5.3: 50 test galaxies, 3 independent repeats, one job each
+    **{f"dynesty_{r}": {"data": "small", "splits": ["test"], "commands": [
+        f"python -W ignore scripts/bayes_factors.py --split test --n 50 --repeat {r}",
+    ]} for r in range(3)},
     # model selection on val, all candidates in one environment. runs live in outputs/val_eval, apart from local runs
     "eval_val": {"data": "small", "splits": VAL_SPLITS, "gpu": True, "checkpoints": CANDIDATES, "commands": [
         f"python -W ignore scripts/evaluate.py --run outputs/val_eval/{r} --data-dir data/sims/small --splits {s}"
