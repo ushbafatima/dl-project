@@ -50,6 +50,20 @@ TASKS = {
         f"python -W ignore scripts/run_mcmc_baselines.py --variant {v} --splits test --n-galaxies 500 --max-steps 60000"
         for v in ("fixed_geometry", "fixed_ml")
     ]},
+    # distance-factor sbc failure at 60k: per-galaxy ranks for the two failing profiles
+    "mcmc_ranks": {"data": "small", "splits": ["val"], "commands": [
+        "python -W ignore scripts/validate_mcmc.py calibration --n 200 --max-steps 60000 --profiles nfw gnfw "
+        "--out outputs/validation/ranks60k",
+    ]},
+    # gp baseline with the physical slope condition, on val galaxies (coverage, rmse, rejection rate, time)
+    "gp_val": {"data": "small", "splits": ["val"], "commands": [
+        "python -W ignore scripts/run_mcmc_baselines.py --profiles gp --splits val --n-galaxies 100 "
+        "--max-steps 60000 --out outputs/validation/gp_val",
+    ]},
+    # laplace baselines again, now saving slope draws for the bootstrap (replaces outputs/runs/baseline_*)
+    "laplace": {"data": "small", "splits": TEST_SPLITS, "commands": [
+        "python -W ignore scripts/fit_baselines.py",
+    ]},
     # model selection on val, all candidates in one environment. runs live in outputs/val_eval, apart from local runs
     "eval_val": {"data": "small", "splits": VAL_SPLITS, "gpu": True, "checkpoints": CANDIDATES, "commands": [
         f"python -W ignore scripts/evaluate.py --run outputs/val_eval/{r} --data-dir data/sims/small --splits {s}"

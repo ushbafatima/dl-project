@@ -2,11 +2,14 @@
 # makes the data splits the task needs, runs its commands, and keeps everything under outputs/ as notebook output.
 import hashlib
 import json
+import os
 import shutil
 import subprocess
 from pathlib import Path
 
 JOB = json.loads("""__JOB__""")
+# work outside /kaggle/working so only outputs/ is saved, not the clone and its data
+os.chdir("/tmp")
 
 
 def sh(cmd: str) -> None:
@@ -38,4 +41,4 @@ sh(f"cd repo && python -c \"import hashlib, numpy as np; from cuspcore.data.stor
    f"print('fingerprint', hashlib.sha256(np.ascontiguousarray(d['theta'][:200]).tobytes()).hexdigest()[:16])\"")
 for cmd in JOB["commands"]:
     sh(f"cd repo && {cmd}")
-sh("cp -r repo/outputs /kaggle/working/outputs")
+sh("cp -r repo/outputs /kaggle/working/outputs")  # absolute target, cwd is /tmp

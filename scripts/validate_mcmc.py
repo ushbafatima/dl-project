@@ -64,7 +64,10 @@ def coverage_report(draws: np.ndarray, truth: np.ndarray, names, slope_draws, sl
         ranks = (s < t).mean(0)
         return {"coverage_68": float(((t >= lo68) & (t <= hi68)).mean()),
                 "coverage_95": float(((t >= lo95) & (t <= hi95)).mean()),
-                "sbc_ks_p": float(kstest(ranks, "uniform").pvalue)}
+                "sbc_ks_p": float(kstest(ranks, "uniform").pvalue),
+                # per-galaxy ranks show how a failure looks: u-shape too narrow, hump too wide, slope shifted
+                "ranks": ranks.round(4).tolist(),
+                "post_sd_over_prior_sd": float(np.median(s.std(0)) / max(float(t.std()), 1e-12))}
     out = {name: one(draws[..., j], truth[:, j]) for j, name in enumerate(names)}
     out["inner_slope"] = one(slope_draws, slope_true)
     return out
