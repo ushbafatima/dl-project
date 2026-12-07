@@ -120,6 +120,37 @@ the systematics results are reported as a limitation.
 
 Scaling (50k vs 500k): same architecture, same small test splits, paired bootstrap.
 
+**Outcome (2026-12-07, val only, 2000 galaxies, all evaluated in one Colab environment).**
+Within the coverage window on clean val: transformer flow matching 500k (0.690 / 0.951), transformer NSF
+50k (0.669 / 0.936), transformer NSF aug 50k (0.661 / 0.936). Outside it, too cautious: transformer NSF 500k
+(0.739 / 0.964), DeepSet NSF 500k (0.740 / 0.969). Selected: **transformer flow matching (500k)**, best RMSE and
+AUC of the eligible models, both significant (paired bootstrap vs transformer NSF 50k: RMSE -0.035
+[-0.045, -0.026], AUC +0.031 [+0.021, +0.041]). Against the excluded transformer NSF 500k it ties on RMSE
+(-0.001 [-0.005, +0.003]) with slightly higher AUC (+0.007 [+0.003, +0.011]).
+Augmentation: it moves slope 68% coverage significantly closer to 68% on val_inner_bias (+0.033
+[+0.013, +0.057]) and val_noncircular (+0.060 [+0.039, +0.084]), but lowers clean-val AUC by 0.038
+[0.024, 0.052], more than the 0.01 allowed. **The clean model stays the default**; systematics are reported
+as a limitation. Known weakness of the selected model: slope coverage on val_noncircular 0.547 / 0.855.
+Laptop vs Colab check: DeepSet 500k test metrics agree within 0.004 on every split.
+
+### 4.1 Known weakness of the selected model (written 2026-12-07 after selection, before computing)
+On val_noncircular the selected model is overconfident. Three checks, on val only (2000 galaxies), then
+run once on test_noncircular and test_inner_bias with nothing changed:
+- (a) Tolerance. Per galaxy, non-circular strength A = rms over points of (v_model - v_clean) / max |v_obs|,
+  where v_clean is the noiseless curve from the true theta (the systematic is the difference, no
+  regeneration needed). Slope 68 / 95% coverage in 4 quantile bins of A with bootstrap intervals. The model
+  is called reliable up to the upper edge of the last bin, counted from the weakest, whose 68% coverage
+  interval reaches 0.65 (the 3-point window of section 4).
+- (b) Detection. Per-galaxy posterior predictive p-value, discrepancy chi^2 of the curve:
+  p = fraction of 200 posterior draws with chi^2(replicated data) >= chi^2(observed data). Flag p < 0.01,
+  the SPARC rule of section 8, unchanged. Reported on val, val_inner_bias, val_noncircular: fraction
+  flagged, and slope coverage of the unflagged galaxies. The flag **works** if on val_noncircular the
+  unflagged coverage is within 3 points of 68 / 95% while on clean val it flags under 5%. Otherwise the
+  paper says the SPARC flag does not catch this failure, and SPARC results carry the caveat.
+- (c) The 3-seed ensemble (section 12) gets the same numbers on val_noncircular.
+Not done: augmentation at 500k (decided by the rule above), a physical model of non-circular motions,
+asymmetric drift correction (section 16).
+
 ## 5. Baselines
 
 All baselines use the same galaxies as the network: the first N galaxies of each test split
@@ -327,6 +358,7 @@ timing on 20 **val** galaxies. To be filled in.
 | 2026-12-07 | MCMC halo amplitude sampled as log v^2 / (4 pi G) at the outermost radius instead of log rho | rho and r_s are strongly degenerate and chains mixed slowly. exact change of variables (Jacobian 1), the flat (log rho, log r_s) prior box is unchanged |
 | 2026-12-07 | 5.2 run with a batched affine-invariant sampler (the emcee stretch move, vectorized over galaxies), 32 walkers; emcee with 200 walkers (Li et al.) kept as the reference on val galaxies | emcee per galaxy took 20 to 170 s, mostly python overhead; batched is about 12x faster with the same answers on the first val galaxies. accepted only if scripts/validate_mcmc.py passes (calibration on mocks and agreement with emcee and dynesty) |
 | 2026-12-07 | bulge M/L is a parameter for every galaxy; without a bulge it only follows its prior | one parameter layout for the batch; it has no effect on the curve, so other marginals are unchanged |
+| 2026-12-07 | final model is a continuous normalizing flow trained by flow matching, not the discrete normalizing flow (NSF) named in the proposal | the selection rule of section 4, written before the results, picked it on val: best RMSE and AUC within the coverage window. it is still a normalizing flow (continuous time) over the same 13-D theta, so the promised joint posterior is delivered; the NSF models stay in every table as the comparison |
 | 2026-12-07 | GP (5.4) also requires gamma(0.5 kpc) >= 0, and rejects unphysical draws as whole joint draws instead of redrawing the curve | physics: for a spherical halo with isotropic or radially biased orbits the density cannot rise outward (Eddington; An & Evans 2006 at the centre), and every other method already has gamma >= 0 through its profile family, so without it the GP alone could return impossible slopes. statistics: redrawing only the curve kept hyperparameters at full weight that mostly give unphysical curves, a biased posterior. decided after a 32-galaxy val sanity run (slopes from -2.6 to 6.5), before any GP result on test |
 
 ## 16. Limitations and out of scope (stated in the paper)

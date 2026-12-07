@@ -15,6 +15,17 @@ def predictive_curves(samples: np.ndarray, data: dict, n_draws: int = 200) -> np
     return np.stack([model_curve(samples[j], *inputs, inc) for j in range(min(n_draws, len(samples)))])
 
 
+def predictive_pvalues(curves: np.ndarray, data: dict, rng: np.random.Generator) -> np.ndarray:
+    """per-galaxy posterior predictive p-value with the curve chi^2 as discrepancy: the fraction of
+    posterior draws whose replicated data fit them at least as badly as the observed data. small p means
+    the posterior cannot reproduce the curve. curves (d, b, m) from predictive_curves."""
+    mask = np.asarray(data["radius"]) > 0
+    v, e = np.asarray(data["v_obs"], dtype=float), np.where(mask, np.asarray(data["e_v_obs"], dtype=float), 1.0)
+    chi2_obs = np.where(mask, ((v - curves) / e) ** 2, 0.0).sum(-1)
+    chi2_rep = np.where(mask, rng.normal(size=curves.shape) ** 2, 0.0).sum(-1)  # replicated noise around each draw
+    return (chi2_rep >= chi2_obs).mean(0)
+
+
 def predictive_metrics(curves: np.ndarray, data: dict, rng: np.random.Generator) -> dict:
     """median-curve chi^2 per point, and how often observed points fall inside the 68% / 95%
     predictive intervals (model plus measurement noise)."""
