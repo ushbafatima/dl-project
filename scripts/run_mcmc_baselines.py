@@ -65,12 +65,13 @@ def main() -> None:
             del report["fit_failures"]  # laplace field, replaced by the convergence fraction
             report["converged"] = float(fits["converged"].mean())
             report["median_tau"] = float(np.median(fits["tau_max"]))
+            report["invalid_slope_frac"] = float(np.mean(fits["invalid_slope_frac"]))  # gp rejection rate
             result["splits"][split] = report
             metrics_path.write_text(json.dumps(result, indent=2))  # written after every split
             np.savez_compressed(run_dir / f"fits_{split}.npz", slope_true=slope_true,
                                 slope_samples=fits["slope_samples"].astype(np.float32), names=np.array(fits["names"]),
                                 **{k: fits[k] for k in ("chi2", "dof", "median", "converged", "n_steps", "tau_max",
-                                                        "acceptance", "ms")})
+                                                        "acceptance", "ms", "invalid_slope_frac")})
             slope_recovery_figure(fits["slope_samples"], slope_true, f"{split}, mcmc {profile}",
                                   run_dir / "figures" / f"inner_slope_{split}.png")
             sl, cc = report["inner_slope"], report["cusp_core"]

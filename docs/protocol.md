@@ -234,8 +234,22 @@ A GP on the dark matter contribution y(r) = v_dm^2(r) as a function of s = ln r 
   and curve together, then fresh joint draws), which conditions the posterior on a physical halo; redrawing
   only the curve would bias the hyperparameters. The rejection rate is reported per galaxy. A galaxy with
   fewer than n physical draws after 50 refill rounds has no GP slope and is counted, not dropped silently.
-- Where the innermost point is far outside 0.5 kpc the GP posterior is wide. That is the intended,
-  honest behaviour of a non-parametric method.
+- Val result (100 galaxies, 2026-12-07; 1 galaxy has no physical draws): coverage 0.47 / 0.85, RMSE 1.28.
+  Split by whether the galaxy has a catalog radius inside 0.5 kpc: with one (48 galaxies) 0.54 / 0.92,
+  bias +0.41, median 68% width 0.78; without one (51) 0.41 / 0.80, bias +1.24, width 2.53. Without inner
+  data the posterior is wide and still biased high: the zero-mean GP continues the first points smoothly
+  inward, which gives gamma near 2. The slope is a ratio of derivatives, (y' + y'') / (y + y'), so its draws
+  have heavy tails (mean posterior sd 33): GP widths are reported as the median 68% interval width.
+- Considered and not used: a centre pseudo-observation v_dm^2(0.01 kpc) = 0 (finite central mass). A quick
+  check on 3 simulated curves with no data inside 3 kpc, at fixed hyperparameters (length scale 1 to 3),
+  before any run: the posterior mean slope moved by under 0.1 (2.15 to 2.08 at length scale 3). The GP's
+  prediction at 0.01 kpc is already near zero, so observing zero there adds little; the bias comes from
+  the smooth continuation next to the data. Changing the kernel or adding a power-law mean is a different
+  method (section 16). The GP stays as specified above.
+- Reporting: every GP metric is given for all galaxies and split by whether there is a catalog radius
+  inside 0.5 kpc (the same test SPARC galaxies get), part of the data-sufficiency result (section 10).
+- Galaxies without a GP slope are counted in the metrics as n_without_slope; coverage, RMSE and AUC are on
+  the galaxies with a slope, and comparisons with the network are paired on that same subset.
 
 ### 5.5 M/L fixed
 5.2 and 5.4 are also run with M/L fixed at 0.5 / 0.7 (distance and inclination still marginalized).
@@ -424,4 +438,7 @@ timing on 20 **val** galaxies. To be filled in.
 - Real data limited to SPARC: no other public sample has per-radius baryonic curves (8.1).
 - The GP baseline enforces positive, non-increasing density only at 0.5 kpc, not a monotone profile at all radii;
   tangentially biased orbits, which could allow a rising density, are excluded like in every other method.
+- The GP baseline is one design (zero-mean squared exponential in ln r); other kernels or a power-law mean
+  could extrapolate inward differently and are not explored. Its weakness without inner data is reported,
+  not fixed (5.4).
 - FIRE-2 mock curves use spherical baryon contributions and no gas kinematics.

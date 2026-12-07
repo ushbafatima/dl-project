@@ -64,6 +64,10 @@ TASKS = {
         "python -W ignore scripts/run_mcmc_baselines.py --profiles gp --splits val --n-galaxies 100 "
         "--max-steps 60000 --out outputs/validation/gp_val",
     ]},
+    # gp baseline on the test splits (protocol 5.4), one split per job like gnfw
+    **{f"gp_{s}": {"data": "small", "splits": [s], "commands": [
+        f"python -W ignore scripts/run_mcmc_baselines.py --profiles gp --splits {s} --n-galaxies 500 --max-steps 60000",
+    ]} for s in TEST_SPLITS},
     # laplace baselines again, now saving slope draws for the bootstrap (replaces outputs/runs/baseline_*)
     "laplace": {"data": "small", "splits": TEST_SPLITS, "commands": [
         "python -W ignore scripts/fit_baselines.py",

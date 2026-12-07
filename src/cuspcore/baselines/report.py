@@ -11,15 +11,20 @@ STRONG_DELTA_CHI2 = 6.0  # same parameter count, so this is a delta bic of 6, "s
 
 
 def fit_report(fits: dict, slope_true: np.ndarray) -> dict:
-    s = fits["slope_samples"]
+    # gp galaxies with no physical draws have nan slopes: counted here, metrics on the rest
+    ok = np.all(np.isfinite(fits["slope_samples"]), axis=0)
+    s, slope_true = fits["slope_samples"][:, ok], slope_true[ok]
     median = np.median(s, axis=0)
     return {
-        "n_galaxies": int(len(slope_true)),
+        "n_galaxies": int(len(ok)),
+        "n_without_slope": int((~ok).sum()),
         "inner_slope": {
             "coverage_68": float(coverage(s, slope_true, 0.68)),
             "coverage_95": float(coverage(s, slope_true, 0.95)),
             "rmse": float(np.sqrt(np.mean((median - slope_true) ** 2))),
             "mean_std": float(s.std(0).mean()),
+            # robust width: gp slope draws have heavy tails, so the sd alone misleads (protocol 5.4)
+            "median_width_68": float(np.median(np.diff(np.quantile(s, [0.16, 0.84], axis=0), axis=0))),
         },
         "cusp_core": cusp_core_metrics(s, slope_true),
         "mean_chi2_red": float(np.median(fits["chi2"] / fits["dof"])),
