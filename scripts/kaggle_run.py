@@ -46,6 +46,10 @@ TASKS = {
     **{f"mcmc_{p}": {"data": "small", "splits": TEST_SPLITS, "commands": [
         f"python -W ignore scripts/run_mcmc_baselines.py --profiles {p} --n-galaxies 500 --max-steps 60000",
     ]} for p in ("nfw", "burkert", "gnfw")},
+    # gnfw one split per job: same seed and settings per split, so identical results, each far under 12 h
+    **{f"mcmc_gnfw_{s}": {"data": "small", "splits": [s], "commands": [
+        f"python -W ignore scripts/run_mcmc_baselines.py --profiles gnfw --splits {s} --n-galaxies 500 --max-steps 60000",
+    ]} for s in TEST_SPLITS},
     "mcmc_variants": {"data": "small", "splits": ["test"], "commands": [
         f"python -W ignore scripts/run_mcmc_baselines.py --variant {v} --splits test --n-galaxies 500 --max-steps 60000"
         for v in ("fixed_geometry", "fixed_ml")
@@ -143,11 +147,28 @@ def upload(user: str, runs: list[str]) -> None:
         kaggle("datasets", "create", "-p", str(out))  # private by default
 
 
+def merge_outputs(src: Path, dst: Path) -> None:
+    """copy files over ours, but metrics.json files join their per-split results instead of replacing them,
+    so jobs that each ran one split of the same run add up."""
+    for f in src.rglob("*"):
+        if f.is_dir():
+            continue
+        target = dst / f.relative_to(src)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if f.name == "metrics.json" and target.exists():
+            old, new = json.loads(target.read_text()), json.loads(f.read_text())
+            if "splits" in old and "splits" in new:
+                new["splits"] = {**old["splits"], **new["splits"]}
+            target.write_text(json.dumps(new, indent=2))
+        else:
+            shutil.copy2(f, target)
+
+
 def fetch(user: str, slug: str) -> None:
     tmp = ROOT / "outputs" / "kaggle_output" / slug
     kaggle("kernels", "output", f"{user}/{slug}", "-p", str(tmp), "-o")
     if (tmp / "outputs").exists():  # cpu task: merge its outputs/ into ours
-        shutil.copytree(tmp / "outputs", ROOT / "outputs", dirs_exist_ok=True)
+        merge_outputs(tmp / "outputs", ROOT / "outputs")
         print(f"task outputs merged into {ROOT / 'outputs'}")
     for run in (tmp / "runs").glob("*"):
         target = ROOT / "outputs" / "runs" / run.name

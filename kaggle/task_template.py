@@ -21,6 +21,10 @@ if subprocess.run("git ls-remote --heads " + JOB["repo"], shell=True, capture_ou
     raise SystemExit("no internet in this session, check phone verification")
 sh(f"git clone --depth 1 -b {JOB['branch']} {JOB['repo']} repo")
 sh("cd repo && git log -1 --oneline")
+# results go straight to the saved folder, so a run stopped at the 12 h limit keeps every finished split
+Path("/kaggle/working/outputs").mkdir(parents=True, exist_ok=True)
+if not Path("repo/outputs").exists():
+    os.symlink("/kaggle/working/outputs", "repo/outputs")
 sh("cd repo && pip install -q -e '.[mcmc]' zuko")
 # trained checkpoints from the attached private dataset, files named <run>__<file>
 for run in JOB.get("checkpoints", []):
@@ -41,4 +45,5 @@ sh(f"cd repo && python -c \"import hashlib, numpy as np; from cuspcore.data.stor
    f"print('fingerprint', hashlib.sha256(np.ascontiguousarray(d['theta'][:200]).tobytes()).hexdigest()[:16])\"")
 for cmd in JOB["commands"]:
     sh(f"cd repo && {cmd}")
-sh("cp -r repo/outputs /kaggle/working/outputs")  # absolute target, cwd is /tmp
+if not Path("repo/outputs").is_symlink():  # outputs came with the clone, copy them at the end
+    sh("cp -r repo/outputs/. /kaggle/working/outputs/")
