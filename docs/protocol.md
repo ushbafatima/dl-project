@@ -148,8 +148,12 @@ run once on test_noncircular and test_inner_bias with nothing changed:
   unflagged coverage is within 3 points of 68 / 95% while on clean val it flags under 5%. Otherwise the
   paper says the SPARC flag does not catch this failure, and SPARC results carry the caveat.
 - (c) The 3-seed ensemble (section 12) gets the same numbers on val_noncircular.
-Not done: augmentation at 500k (decided by the rule above), a physical model of non-circular motions,
-asymmetric drift correction (section 16).
+- (d) Sensitivity model (decided before any of (a) to (c) was computed): the selected architecture trained
+  on the 500k augmented split (train_aug: inner bias and non-circular motions in half the galaxies, error
+  misestimate), seed 0. It does not replace the selected model (rule above). It gets (a) and (b) on val, and
+  on SPARC every population result is reported for both models; a conclusion that changes between them is
+  reported as depending on the circular-orbit assumption.
+Not done: a physical model of non-circular motions, asymmetric drift correction (section 16).
 
 ## 5. Baselines
 
@@ -180,6 +184,16 @@ inclination marginalized.
   Run in blocks until the chain is longer than 50 integrated autocorrelation times (emcee guideline),
   burn-in 5 times tau, at most 20000 steps. Galaxies that do not converge are flagged and reported, not dropped.
 - gamma at 0.5 kpc is computed per sample in the true frame.
+
+Acceptance of 5.2 (written 2026-12-07 after two 200-mock calibration runs, before the larger one):
+calibration on 500 new mocks per profile (seed 1, 60000 steps, same narrowed box). Accepted if, for every
+parameter and the slope, 68 / 95% coverage is within 3 points and the SBC KS p-value exceeds 0.05 / k
+(k = number of quantities tested for that profile, Bonferroni), and at least 95% of chains converge.
+If only log10_dist_factor fails (the data do not constrain it: posterior width equals prior width), MCMC
+is accepted for slope comparisons and the failure is reported. If the slope fails, MCMC results are not
+used until the sampler is fixed. On the test splits, where convergence is below 95% for some profiles,
+main tables use all galaxies and converged-only results are shown next to them; if a conclusion changes
+between the two, the unconverged galaxies are rerun with 150000 steps.
 
 ### 5.3 Model comparison (dynesty)
 NFW vs Burkert Bayes factors with nested sampling: dynesty, `sample="rslice"`, `bound="multi"`,

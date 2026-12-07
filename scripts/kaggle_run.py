@@ -68,6 +68,11 @@ TASKS = {
     "laplace": {"data": "small", "splits": TEST_SPLITS, "commands": [
         "python -W ignore scripts/fit_baselines.py",
     ]},
+    # larger mcmc calibration, acceptance rule of protocol 5.2: 500 new mocks per profile, seed 1
+    **{f"sbc500_{p}": {"data": "small", "splits": ["val"], "commands": [
+        f"python -W ignore scripts/validate_mcmc.py calibration --n 500 --seed 1 --max-steps 60000 --profiles {p} "
+        f"--out outputs/validation/sbc500/{p}",
+    ]} for p in ("nfw", "burkert", "gnfw")},
     # model selection on val, all candidates in one environment. runs live in outputs/val_eval, apart from local runs
     "eval_val": {"data": "small", "splits": VAL_SPLITS, "gpu": True, "checkpoints": CANDIDATES, "commands": [
         f"python -W ignore scripts/evaluate.py --run outputs/val_eval/{r} --data-dir data/sims/small --splits {s}"

@@ -1,0 +1,24 @@
+{
+  "name": "transformer_flow_matching_full_seed1",
+  "seed": 1,
+  "data": {
+    "dir": "data/sims/full",
+    "train_split": "train",
+    "val_split": "val"
+  },
+  "model": {
+    "summary_dim": 64,
+    "encoder": {
+      "type": "transformer"
+    },
+    "head": {
+      "type": "flow_matching"
+    }
+  },
+  "train": {
+    "epochs": 60,
+    "batch_size": 256,
+    "lr": 0.0005,
+    "patience": 15
+  }
+}
