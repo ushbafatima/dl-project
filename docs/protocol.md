@@ -239,6 +239,14 @@ nuisances (2 to 3), and from the profile shape assumption (3 to 4 and 5).
 
 - Network: one extra run of the selected architecture on simulations with M/L fixed at 0.5 / 0.7.
   Its posterior has no M/L dimensions.
+  Design (written 2026-12-07, before any code): the flow learns the 11 free parameters only; at sampling the
+  two fixed log M/L values are put back, so every downstream step still sees the 13-D theta. Data: the same
+  simulator with the M/L prior width set to 0 (new splits train_fixed_ml 500k, val_fixed_ml, and
+  test_fixed_ml on the small set). These are new galaxies from the same simulator, not copies of train / val /
+  test: stellar mass is M/L times luminosity and sets the halo mass, so fixing M/L also changes the halos
+  (checked: only the first galaxies coincide). Comparisons between the two networks are therefore unpaired
+  bootstraps over galaxies. Same architecture, epochs and seed 0 as the selected model. Metrics in (b) exclude the two M/L dimensions from "all parameters", since the network
+  cannot cover them by construction.
 - Evaluated on (a) matching data with fixed M/L, showing how much tighter gamma becomes when M/L is known,
   and (b) the standard test split, where M/L varies, showing the bias and overconfidence from wrongly
   fixing it.

@@ -1,0 +1,28 @@
+{
+  "name": "transformer_flow_matching_full_fixed_ml",
+  "seed": 0,
+  "data": {
+    "dir": "data/sims/full",
+    "train_split": "train_fixed_ml",
+    "val_split": "val_fixed_ml"
+  },
+  "model": {
+    "summary_dim": 64,
+    "encoder": {
+      "type": "transformer"
+    },
+    "head": {
+      "type": "flow_matching"
+    },
+    "fixed": {
+      "log10_ml_disk": -0.3010299956639812,
+      "log10_ml_bulge": -0.1549019599857432
+    }
+  },
+  "train": {
+    "epochs": 60,
+    "batch_size": 256,
+    "lr": 0.0005,
+    "patience": 15
+  }
+}

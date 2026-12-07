@@ -89,3 +89,34 @@ def test_posterior_metrics_runs_on_theta(setup):
     samples = truth[None] + 0.05 * np.random.default_rng(1).normal(size=(200, *truth.shape))
     m = posterior_metrics(samples, truth)
     assert 0 <= m["cusp_core"]["accuracy"] <= 1 and m["inner_slope"]["rmse"] < 0.2
+
+
+def test_fixed_parameters_are_not_learned_and_come_back_when_sampling(setup, tmp_path):
+    import json
+    from pathlib import Path
+    stats, batch = setup
+    fixed = {"log10_ml_disk": float(np.log10(0.5)), "log10_ml_bulge": float(np.log10(0.7))}
+    model = NPE({"summary_dim": 16, "encoder": {"type": "deepset"}, "head": {"type": "flow_matching", "steps": 8},
+                 "fixed": fixed}, stats)
+    assert torch.isfinite(model.loss(batch))
+    draws = model.sample(batch, 4)
+    assert draws.shape == (4, 16, len(THETA_NAMES))
+    for name, value in fixed.items():
+        assert torch.allclose(draws[..., THETA_NAMES.index(name)], torch.tensor(value))
+    save_model(model.eval(), tmp_path / "f.pt")
+    torch.testing.assert_close(load_model(tmp_path / "f.pt").log_prob(batch), model.log_prob(batch))
+    # the experiment and the data agree on the fixed values
+    root = Path(__file__).resolve().parents[1]
+    exp = json.loads((root / "configs/experiments/transformer_flow_matching_full_fixed_ml.json").read_text())
+    data = json.loads((root / "configs/data/full.json").read_text())["splits"]["train_fixed_ml"]["sim"]
+    assert exp["model"]["fixed"] == {"log10_ml_disk": data["ml_disk_prior"][0], "log10_ml_bulge": data["ml_bulge_prior"][0]}
+    assert data["ml_disk_prior"][1] == 0 and data["ml_bulge_prior"][1] == 0
+
+
+def test_existing_checkpoints_still_load():
+    from pathlib import Path
+    path = Path(__file__).resolve().parents[1] / "outputs/runs/transformer_flow_matching_full/best.pt"
+    if not path.exists():
+        pytest.skip("trained checkpoint not present")
+    model = load_model(path)
+    assert len(model.free) == len(THETA_NAMES)
