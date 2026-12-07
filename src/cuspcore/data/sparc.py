@@ -58,6 +58,23 @@ def load_curve(name: str, data_dir: Path = DEFAULT_DIR) -> np.ndarray:
     return np.atleast_2d(np.loadtxt(data_dir / "rotmod" / f"{name}_rotmod.dat", comments="#"))
 
 
+def to_split(galaxies: list[SparcGalaxy], n_theta: int) -> dict[str, np.ndarray]:
+    """sparc curves in the simulator's split layout (catalog frame, baryons at m/l = 1, signed gas),
+    zero padded. the truth fields (theta, family, gamma) are unknown and set to zero; v_model is v_obs,
+    it is only read when noise is redrawn, which never happens here."""
+    b, n = len(galaxies), max(len(g.radius) for g in galaxies)
+    pad = lambda key: np.stack([np.pad(getattr(g, key), (0, n - len(g.radius))) for g in galaxies]).astype(np.float32)
+    out = {k: pad(k) for k in ("radius", "v_obs", "e_v_obs", "v_gas", "v_disk", "v_bulge")}
+    out["v_model"] = out["v_obs"].copy()
+    out["n_points"] = np.array([len(g.radius) for g in galaxies], dtype=np.int16)
+    info = lambda key: np.array([g.info[key] for g in galaxies], dtype=float)
+    out["context"] = np.column_stack([info("inclination"), info("e_inclination"),
+                                      info("e_distance") / info("distance")]).astype(np.float32)
+    out["theta"] = np.zeros((b, n_theta), dtype=np.float32)
+    out["family"], out["gamma"] = np.zeros(b, dtype=np.int8), np.zeros(b, dtype=np.float32)
+    return out
+
+
 def load_sparc(data_dir: Path = DEFAULT_DIR, max_quality: int = 3) -> list[SparcGalaxy]:
     galaxies = []
     for name, info in load_table(data_dir).iterrows():

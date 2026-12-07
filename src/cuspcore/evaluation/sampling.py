@@ -34,6 +34,16 @@ def sample_split(model: NPE, data: dict, n_samples: int, lp_limit: int, batch_si
     return out
 
 
+def pooled_samples(runs: list[Path], data: dict, n_samples: int, device) -> np.ndarray:
+    """the seed ensemble (protocol 12): n_samples from each run's best.pt, stacked, (runs * n, b, p)."""
+    from ..training.trainer import load_model  # here to keep the module import light
+    parts = []
+    for run in runs:
+        model = load_model(Path(run) / "best.pt", device)
+        parts.append(sample_split(model, data, n_samples, lp_limit=0, device=device)["samples"])
+    return np.concatenate(parts, axis=0)
+
+
 def cache_path(run_dir: Path, split: str) -> Path:
     return Path(run_dir) / "samples" / f"{split}.npz"
 

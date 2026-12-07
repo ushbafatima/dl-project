@@ -24,9 +24,8 @@ from cuspcore.data.store import load_split  # noqa: E402
 from cuspcore.evaluation.bootstrap import per_galaxy, summary  # noqa: E402
 from cuspcore.evaluation.posterior_metrics import inner_slope  # noqa: E402
 from cuspcore.evaluation.predictive import predictive_curves, predictive_pvalues  # noqa: E402
-from cuspcore.evaluation.sampling import sample_split  # noqa: E402
+from cuspcore.evaluation.sampling import pooled_samples  # noqa: E402
 from cuspcore.simulator.theta import model_curve  # noqa: E402
-from cuspcore.training.trainer import load_model  # noqa: E402
 from cuspcore.training.utils import pick_device, set_seed  # noqa: E402
 
 FLAG_P = 0.01  # sparc out-of-distribution rule, section 8
@@ -42,14 +41,6 @@ def systematic_strength(data: dict) -> np.ndarray:
     diff = np.where(mask, f("v_model") - clean, 0.0)
     rms = np.sqrt((diff**2).sum(1) / mask.sum(1))
     return rms / np.abs(np.where(mask, f("v_obs"), 0.0)).max(1)
-
-
-def pooled_samples(runs: list[Path], data: dict, n_samples: int, device) -> np.ndarray:
-    parts = []
-    for run in runs:
-        model = load_model(run / "best.pt", device)
-        parts.append(sample_split(model, data, n_samples, lp_limit=0, device=device)["samples"])
-    return np.concatenate(parts, axis=0)
 
 
 def boot(per: dict, idx: np.ndarray, rng: np.random.Generator, n_boot: int = 1000) -> dict:

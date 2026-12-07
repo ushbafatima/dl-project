@@ -306,9 +306,18 @@ nuisances (2 to 3), and from the profile shape assumption (3 to 4 and 5).
 - Checks: posterior predictive reproduces the observed curve; gamma and the cusp / core call agree with our
   MCMC fits and with the Li et al. 2020 catalog (agreement rate, and the disagreements listed with reasons);
   our MCMC with Li priors must reproduce Li's best-fit parameters (a check of our own code);
-  inner slopes compared with the published 2025 posteriors of Hayashi et al. (PASJ 78, 745; 115 SPARC galaxies),
-  the most recent peer-reviewed free-slope analysis of SPARC;
+  inner slopes compared with Hayashi et al. (PASJ 78, 745; arXiv 2507.22155; 115 SPARC galaxies), the most
+  recent peer-reviewed free-slope analysis of SPARC;
   M/L fixed vs free; data-sufficiency (section 10).
+- Hayashi comparison, exact definition (written 2026-12-08, before any network or baseline posterior on
+  SPARC was looked at). Their gamma is the asymptotic slope (r -> 0) of a generalized Hernquist profile, not
+  the slope at 0.5 kpc, so the numbers are not compared directly. From their Table A.1 (per-galaxy medians,
+  read from the arXiv source) their slope at 0.5 kpc is gamma + (beta - gamma) x^alpha / (1 + x^alpha),
+  x = 0.5 kpc / b_halo (in the disk plane, where their flattened radius equals R). They publish medians, not
+  posteriors, so this is the slope of the median profile, a point value. Reported on the galaxies in both
+  samples: whether that value lies inside our 68 / 95% interval, the rate of opposite calls (our call core
+  while their value is above 0.8, or the reverse), and the list of such galaxies. Their priors differ from ours
+  (M/L lognormal 0.1 dex, flat gamma in [0, 2], at least 9 points), which is stated next to the result.
 - Population result: P(core) against stellar mass, using only galaxies the data constrain.
 
 ### 8.1 Real galaxies beyond SPARC (priority 2, if the data qualify)

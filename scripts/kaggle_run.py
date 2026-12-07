@@ -68,6 +68,14 @@ TASKS = {
     **{f"gp_{s}": {"data": "small", "splits": [s], "commands": [
         f"python -W ignore scripts/run_mcmc_baselines.py --profiles gp --splits {s} --n-galaxies 500 --max-steps 60000",
     ]} for s in TEST_SPLITS},
+    # li et al. 2020 published only raw chains (2.6 gb per halo model): stream one archive and record its layout
+    "li2020_probe": {"data": "small", "splits": ["val"], "commands": [
+        "mkdir -p outputs/li2020 && curl -sL https://astroweb.case.edu/SPARC/PXL/chain/NFW_chain.tar.gz "
+        "| tar tzv > outputs/li2020/nfw_listing.txt; wc -l outputs/li2020/nfw_listing.txt; head -40 outputs/li2020/nfw_listing.txt",
+        "mkdir -p /tmp/li && curl -sL https://astroweb.case.edu/SPARC/PXL/chain/NFW_chain.tar.gz "
+        "| tar xz -C /tmp/li --wildcards '*DDO154*' && for f in $(find /tmp/li -type f); do echo == $f; "
+        "ls -l $f; head -c 3000 $f | head -25; done > outputs/li2020/nfw_ddo154_head.txt; cat outputs/li2020/nfw_ddo154_head.txt",
+    ]},
     # laplace baselines again, now saving slope draws for the bootstrap (replaces outputs/runs/baseline_*)
     "laplace": {"data": "small", "splits": TEST_SPLITS, "commands": [
         "python -W ignore scripts/fit_baselines.py",
