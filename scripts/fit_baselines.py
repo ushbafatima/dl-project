@@ -52,7 +52,7 @@ def main() -> None:
             slope_recovery_figure(fits["slope_samples"], slope_true, f"{split}, {p} fit",
                                   run_dir / "figures" / f"inner_slope_{split}.png")
             np.savez_compressed(run_dir / f"fits_{split}.npz", slope_true=slope_true,
-                                **{k: v for k, v in fits.items() if k != "slope_samples"})
+                                **{k: (v.astype(np.float32) if k == "slope_samples" else v) for k, v in fits.items()})
             sl, cc = report["inner_slope"], report["cusp_core"]
             print(f"{split:17s} {p:8s} cov68 {sl['coverage_68']:.3f} cov95 {sl['coverage_95']:.3f} "
                   f"rmse {sl['rmse']:.3f} acc {cc['accuracy']:.3f} wrong95 {cc['confidently_wrong']:.3f} "

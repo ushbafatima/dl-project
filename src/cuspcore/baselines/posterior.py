@@ -200,8 +200,9 @@ class HaloPosterior:
             chi2 = self.chi2(x, idx)
         return np.where(np.isfinite(lp), lp - 0.5 * chi2, -np.inf)
 
-    def inner_slope(self, x: np.ndarray, idx: np.ndarray | None = None) -> np.ndarray:
-        """density slope at the cusp / core radius in true kpc, the quantity the network infers."""
+    def inner_slope(self, x: np.ndarray, idx: np.ndarray | None = None, rng=None) -> np.ndarray:
+        """density slope at the cusp / core radius in true kpc, the quantity the network infers.
+        rng is unused, it keeps the interface of the gp baseline, whose slope is a random draw."""
         idx = np.arange(self.curves.radius.shape[0]) if idx is None else idx
         u = self.unpack(x, idx)
         return self.profile.slope(CLASSIFY_RADIUS_KPC / 10 ** u["log10_rs"], *u["shape"])

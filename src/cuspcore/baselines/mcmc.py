@@ -15,7 +15,8 @@ import numpy as np
 
 from .ensemble import EnsembleSettings, sample
 from .fit import fit_curve
-from .posterior import Curves, HaloPosterior, FitPriors
+from .gp import GPPosterior
+from .posterior import Curves, FitPriors, HaloPosterior
 
 
 def subset(curves: Curves, idx: np.ndarray) -> Curves:
@@ -36,14 +37,30 @@ def laplace_starts(profile_name: str, curves: Curves, rng: np.random.Generator) 
     return np.stack(fits)
 
 
-def summarize(post: HaloPosterior, run: dict, rng: np.random.Generator, n_samples: int) -> dict:
+def make_posterior(profile: str, curves: Curves, priors: FitPriors, rng: np.random.Generator):
+    """the posterior and its start points: laplace fits for the profiles, a fixed guess for the gp."""
+    if profile == "gp":
+        post = GPPosterior(curves, priors)
+        return post, post.start()
+    post = HaloPosterior(profile, curves, priors)
+    return post, post.start(laplace_starts(profile, curves, rng))
+
+
+def summarize(post, run: dict, rng: np.random.Generator, n_samples: int) -> dict:
     """inner slope draws (s, b), parameter draws (s, b, p), best-fit chi2 and diagnostics per galaxy."""
     b = len(run["samples"])
-    slopes, draws, chi2, medians = [], [], np.zeros(b), []
+    slopes, draws, chi2, medians, invalid = [], [], np.zeros(b), [], np.zeros(b)
     for g, s in enumerate(run["samples"]):
         idx = np.array([g])
         pick = s[rng.choice(len(s), n_samples, replace=len(s) < n_samples)]
-        slopes.append(post.inner_slope(pick[None], idx)[0])
+        slope = post.inner_slope(pick[None], idx, rng)[0]
+        # gp only: draws with negative density everywhere are rejected, the rest resampled to n_samples
+        ok = np.isfinite(slope)
+        invalid[g] = 1 - ok.mean()
+        if not ok.all():
+            keep = rng.choice(np.flatnonzero(ok), n_samples)
+            slope, pick = slope[keep], pick[keep]
+        slopes.append(slope)
         draws.append(pick)
         lp = post(s[None], idx)[0]
         chi2[g] = post.chi2(s[np.argmax(lp)][None, None], idx)[0, 0]
@@ -51,7 +68,7 @@ def summarize(post: HaloPosterior, run: dict, rng: np.random.Generator, n_sample
     return {"slope_samples": np.stack(slopes, axis=1), "draws": np.stack(draws, axis=1), "chi2": chi2,
             "dof": np.maximum(post.curves.n_points - post.n_free, 1), "median": np.stack(medians),
             "names": post.names, "converged": run["converged"], "n_steps": run["n_steps"],
-            "tau_max": run["tau_max"], "acceptance": run["acceptance"]}
+            "tau_max": run["tau_max"], "acceptance": run["acceptance"], "invalid_slope_frac": invalid}
 
 
 @dataclass(frozen=True)
@@ -67,8 +84,7 @@ class _Job:
 def _run_chunk(job: _Job) -> dict:
     start = time.perf_counter()
     rng = np.random.default_rng(list(job.seed))
-    post = HaloPosterior(job.profile, job.curves, job.priors)
-    x0 = post.start(laplace_starts(job.profile, job.curves, rng))
+    post, x0 = make_posterior(job.profile, job.curves, job.priors, rng)
     out = summarize(post, sample(post, x0, rng, job.settings), rng, job.n_samples)
     out["ms"] = np.full(len(x0), 1000 * (time.perf_counter() - start) / len(x0))
     return out
@@ -89,7 +105,7 @@ def mcmc_split(profile: str, curves: Curves, priors: FitPriors | None = None,
     inverse = np.argsort(order)
     cat = lambda key, axis=0: np.concatenate([p[key] for p in parts], axis=axis)
     out = {key: cat(key)[inverse] for key in ("chi2", "dof", "median", "converged", "n_steps", "tau_max",
-                                               "acceptance", "ms")}
+                                               "acceptance", "ms", "invalid_slope_frac")}
     out["slope_samples"] = cat("slope_samples", axis=1)[:, inverse]
     out["draws"] = cat("draws", axis=1)[:, inverse]
     out["names"] = parts[0]["names"]

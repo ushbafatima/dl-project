@@ -72,3 +72,55 @@ def test_sampler_recovers_a_known_nfw_halo():
     inside = [np.quantile(post.inner_slope(s[None], np.array([g]))[0], 0.001) <= slope_true[g]
               <= np.quantile(post.inner_slope(s[None], np.array([g]))[0], 0.999) for g, s in enumerate(run["samples"])]
     assert np.mean(inside) >= 0.75
+
+
+def test_bootstrap_summary_matches_the_reported_metrics():
+    from cuspcore.evaluation.bootstrap import paired, per_galaxy, summary
+    from cuspcore.evaluation.posterior_metrics import coverage, cusp_core_metrics
+    rng = np.random.default_rng(0)
+    truth = rng.uniform(0, 2, 300)
+    draws = truth + 0.2 * rng.normal(size=(500, 300)) + 0.1 * rng.normal(size=300)
+    s = summary(per_galaxy(draws, truth))
+    cc = cusp_core_metrics(draws, truth)
+    assert np.isclose(s["coverage_68"], coverage(draws, truth, 0.68))
+    assert np.isclose(s["coverage_95"], coverage(draws, truth, 0.95))
+    assert np.isclose(s["rmse"], np.sqrt(np.mean((np.median(draws, 0) - truth) ** 2)))
+    for k in ("auc", "accuracy", "confidently_wrong"):
+        assert np.isclose(s[k], cc[k])
+    same = paired(per_galaxy(draws, truth), per_galaxy(draws, truth), n_boot=50)
+    assert all(abs(v["value"]) < 1e-12 and not v["significant"] for v in same.values())
+
+
+def test_gp_conditional_matches_direct_regression_and_its_derivatives():
+    from cuspcore.baselines.gp import GPPosterior
+    data, curves = _sims(3, seed=5)
+    post = GPPosterior(curves)
+    x = post.start()[:, None]
+    idx = np.arange(3)
+    mean, cov = post.conditional_at(x, idx)
+    y, var, s, mask = post._data(x, idx)
+    a2, l2 = (10 ** x[..., 0]) ** 2, (10 ** x[..., 1]) ** 2
+    for g in range(3):
+        m = mask[g, 0]
+        sg, yg, vg = s[g, 0, m], y[g, 0, m], var[g, 0, m]
+        k = lambda u, w: a2[g, 0] * np.exp(-0.5 * (u[:, None] - w[None]) ** 2 / l2[g, 0])
+        c = k(sg, sg) + np.diag(vg) + 1e-9 * a2[g, 0] * np.eye(m.sum())
+        grid = np.log(0.5) + np.array([-1e-3, 0.0, 1e-3])
+        mu = k(grid, sg) @ np.linalg.solve(c, yg)  # direct posterior mean of y near 0.5 kpc
+        h = 1e-3
+        assert np.isclose(mean[g, 0, 0], mu[1], rtol=1e-6)
+        assert np.isclose(mean[g, 0, 1], (mu[2] - mu[0]) / (2 * h), rtol=1e-4)
+        assert np.isclose(mean[g, 0, 2], (mu[2] - 2 * mu[1] + mu[0]) / h**2, rtol=1e-3, atol=1e-3 * abs(mu[1]))
+        var_direct = a2[g, 0] - k(grid[1:2], sg) @ np.linalg.solve(c, k(sg, grid[1:2]))
+        assert np.isclose(cov[g, 0, 0, 0], var_direct[0, 0], rtol=1e-5)
+        assert np.all(np.linalg.eigvalsh(cov[g, 0]) > -1e-6 * a2[g, 0])
+
+
+def test_gp_runs_through_the_shared_sampler():
+    from cuspcore.baselines.gp import GPPosterior
+    from cuspcore.baselines.mcmc import summarize
+    data, curves = _sims(4, seed=6)
+    post = GPPosterior(curves)
+    run = sample(post, post.start(), np.random.default_rng(0), EnsembleSettings(max_steps=1000, block=500))
+    out = summarize(post, run, np.random.default_rng(1), 200)
+    assert out["slope_samples"].shape == (200, 4) and np.all(np.isfinite(out["slope_samples"]))
