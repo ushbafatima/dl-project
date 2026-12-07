@@ -91,8 +91,19 @@ def load_fits(run_dir: Path, split: str) -> dict:
         return per_galaxy(z["slope_samples"].astype(float), z["slope_true"])
 
 
+def load_slopes(run_dir: Path, split: str) -> dict:
+    """network run evaluated elsewhere: slopes/<split>.npz written by scripts/eval_bundle.py."""
+    with np.load(Path(run_dir) / "slopes" / f"{split}.npz") as z:
+        return per_galaxy(z["slope_samples"].astype(float), z["slope_true"], z["log_prob"])
+
+
 def load_any(run_dir: Path, split: str, n_galaxies: int | None = None) -> dict:
-    """per-galaxy arrays of a network run or a baseline run, cut to the first n galaxies."""
+    """per-galaxy arrays of a network run (full or slim samples) or a baseline run, cut to the first n galaxies."""
     run_dir = Path(run_dir)
-    per = load_npe(run_dir, split) if cache_path(run_dir, split).exists() else load_fits(run_dir, split)
+    if cache_path(run_dir, split).exists():
+        per = load_npe(run_dir, split)
+    elif (run_dir / "slopes" / f"{split}.npz").exists():
+        per = load_slopes(run_dir, split)
+    else:
+        per = load_fits(run_dir, split)
     return {k: v[:n_galaxies] for k, v in per.items()} if n_galaxies else per
