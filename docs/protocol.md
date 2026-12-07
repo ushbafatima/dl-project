@@ -37,6 +37,8 @@ From the proposal (October 2026):
 | baselines on a few hundred synthetic galaxies and on SPARC | 5 (N >= 300), 8 |
 | limitation: the prior shapes the inner slope | prior-shift sets (11), data-sufficiency (10) |
 | limitation: circular orbits, spherical halos, disequilibrium tested roughly | test_noncircular (2) |
+| added limitation: no pressure-support (asymmetric drift) correction; shared with most SPARC curves, largest in slow dwarfs | stated with the SPARC results (8) |
+| added limitation: the GP enforces only positive density at 0.5 kpc, not a monotone profile, by design | stated with 5.4 |
 | limitation: a good fit is not a true profile | test_exact (2), FIRE-2 (9) |
 
 RQ1 is answered by sections 3, 4, 9 and 10. RQ2 by sections 5 and 6.
@@ -49,6 +51,11 @@ Priority if time runs short:
 2. Overconfidence decomposition (6), bootstrap intervals and seeds (3, 12), FIRE-2 (9), Bayes factors (5.3),
    real galaxies beyond SPARC (8.1).
 3. Exact-posterior check (13).
+
+Scope rule (2026-12-07): no new architectures, bigger models, new datasets that need our own mass models,
+or alternative gravity. Anything outside this plan that a reviewer could raise is written as a limitation
+(section 16), not added as work. FIRE-2 feasibility (download size, resolved dwarfs) is checked early,
+because it is the strongest test and the largest unknown.
 
 ## 1. What already existed when this was written
 
@@ -200,6 +207,8 @@ nuisances (2 to 3), and from the profile shape assumption (3 to 4 and 5).
 - Checks: posterior predictive reproduces the observed curve; gamma and the cusp / core call agree with our
   MCMC fits and with the Li et al. 2020 catalog (agreement rate, and the disagreements listed with reasons);
   our MCMC with Li priors must reproduce Li's best-fit parameters (a check of our own code);
+  inner slopes compared with the published 2025 posteriors of Hayashi et al. (PASJ 78, 745; 115 SPARC galaxies),
+  the most recent peer-reviewed free-slope analysis of SPARC;
   M/L fixed vs free; data-sufficiency (section 10).
 - Population result: P(core) against stellar mass, using only galaxies the data constrain.
 
@@ -211,6 +220,17 @@ bulge contributions, plus distance and inclination with errors. Candidates:
   most informative for cusp vs core. Their published inner slopes (mean -0.32 +- 0.24) give a direct comparison.
 - GHASP (Korsaga et al. 2018, 2019): about 100 galaxies with H-alpha inner curves and WISE photometry.
 - BIG-SPARC (Haubner et al. 2024, arXiv 2411.13329): about 4000 galaxies announced, used if released.
+
+Check on 2026-12-07: no public dataset beyond SPARC has per-radius gas / disk / bulge curves.
+- LITTLE THINGS on VizieR (J/AJ/149/180) gives radius, velocity and error only; the mass models of
+  Oh et al. 2015 are not released as per-radius tables.
+- The unified corpora of Flynn (arXiv 2604.13489, 438 galaxies; arXiv 2605.22163, 122 dwarfs) add THINGS,
+  LITTLE THINGS, WALLABY DR2, LVHIS and VLA-ANGST, but state that only the SPARC entries carry baryonic
+  decompositions, and only SPARC has distance and inclination errors.
+- BIG-SPARC has no public release yet.
+So SPARC (175) is the real-data test. Building our own mass models for LITTLE THINGS (gas from HI maps, stars
+from Spitzer 3.6 micron images) is possible but is a separate astrophysics project; it is not planned.
+Revisit if BIG-SPARC is released.
 
 Rules: the M/L prior must match the photometric band (SPARC 3.6 micron vs WISE 3.4 micron); a band
 the network was not trained for is either handled by a retrain with that prior or reported as a prior shift.
@@ -225,6 +245,19 @@ with known truth.
 - Galaxies: the m10 and m11 runs, hydro and dark-matter-only. A galaxy is used only if its convergence
   radius (Power et al. 2003) is below 0.5 kpc. Before downloading, total size is checked and the list is
   fixed here.
+- Feasibility check (2026-12-07, from the DR1 / DR2 papers; table values to be verified on the files):
+  hydro dwarfs below M200 ~ 3e11 Msun: m09, m10q, m10v (DM softening 14 pc), m11b, m11q (20 to 26 pc),
+  m11i, m11e, m11h (40 pc). One z=0 snapshot is about 1 to 25 GB. Dark-matter-only twins exist for m10q,
+  m10v, m11e, m11h, m11i, m11q (not m09, m11b); m10q and m10v twins have 8x coarser mass resolution.
+  Rockstar halo catalogs give halo centres. No precomputed density profiles are released.
+- Fixed selection rule: stellar mass inside the training range of the simulator (luminosity 1e7 to 5e11
+  Lsun at 3.6 micron, so roughly M* >= 5e6 Msun), and the Power radius below 0.5 kpc, computed by us from the
+  particles. This leaves at most m10q (borderline in M*), m11b, m11q, m11i, m11e, m11h: about 5 galaxies,
+  reported one by one. m09 and m10v are fainter than any training galaxy and would be out of distribution.
+- Dark-matter-only twins are not network inputs (no baryons); their profiles show how much each hydro halo
+  was changed by baryonic physics, i.e. whether the hydro truth is a core because of feedback.
+- Processing runs remotely (Kaggle CPU): download, compute profiles, keep only the radial profiles.
+  Reading HDF5 needs h5py, a new dependency to be approved by the user before this step.
 - Truth: gamma(0.5 kpc) from the dark matter particle density profile.
 - Mock observations: circular velocity of dark matter, gas and stars from spherical enclosed masses,
   then our observation model (radii, errors, catalog distance and inclination errors), 100 noise
@@ -249,12 +282,17 @@ New test splits, 2000 galaxies each, never used for any choice:
 - test_shift_ml: M/L prior mean +0.15 dex
 - test_shift_mass: halo mass correction +0.3 dex
 - test_shift_errors: quoted errors wrong by 0.1 dex
-- test_shift_cores and test_shift_cusps: only cored families, only cuspy families
+- test_shift_cores and test_shift_cusps: only the cored families (Burkert, pseudo-isothermal, coreNFW) and
+  only the cuspy families (NFW, Einasto). This shifts the family mix, not the class labels: cores smaller than
+  0.5 kpc still count as cusps at 0.5 kpc (44% of test_shift_cores galaxies are labeled core, 41% cusp).
 
 ## 12. Seeds
 
-The final configuration is trained with 3 seeds. Headline numbers are from seed 0 with bootstrap intervals,
-and the seed mean and standard deviation are reported next to them.
+The final configuration is trained with 3 seeds. The **final model is the ensemble of the 3 seeds**: its
+posterior pools an equal number of samples from each seed (decided on 2026-12-07, before model selection,
+because pooling seeds is a known way to improve calibration and robustness at no extra training cost).
+Headline numbers are from the ensemble with bootstrap intervals. Each single seed is also reported, with the
+seed mean and standard deviation, so the effect of pooling is visible.
 
 ## 13. Exact-posterior check (done last, cut first if time runs out)
 
@@ -286,3 +324,16 @@ timing on 20 **val** galaxies. To be filled in.
 | 2026-12-07 | MCMC halo amplitude sampled as log v^2 / (4 pi G) at the outermost radius instead of log rho | rho and r_s are strongly degenerate and chains mixed slowly. exact change of variables (Jacobian 1), the flat (log rho, log r_s) prior box is unchanged |
 | 2026-12-07 | 5.2 run with a batched affine-invariant sampler (the emcee stretch move, vectorized over galaxies), 32 walkers; emcee with 200 walkers (Li et al.) kept as the reference on val galaxies | emcee per galaxy took 20 to 170 s, mostly python overhead; batched is about 12x faster with the same answers on the first val galaxies. accepted only if scripts/validate_mcmc.py passes (calibration on mocks and agreement with emcee and dynesty) |
 | 2026-12-07 | bulge M/L is a parameter for every galaxy; without a bulge it only follows its prior | one parameter layout for the batch; it has no effect on the curve, so other marginals are unchanged |
+
+## 16. Limitations and out of scope (stated in the paper)
+
+- Newtonian gravity with dark matter is assumed; modified gravity (e.g. MOND) is not tested.
+- Spherical halo and circular orbits in the simulator; non-circular motions are tested (test_noncircular)
+  and remain the weakest case. Non-equilibrium gas motions are strongest in the inner few kpc
+  (Dado et al. 2026, MNRAS), exactly where the slope is measured.
+- No pressure-support (asymmetric drift) correction, shared with most SPARC curves.
+- The prior shapes the inner slope where data are weak; quantified by the data-sufficiency map (10) and
+  the prior-shift sets (11), not removed.
+- Real data limited to SPARC: no other public sample has per-radius baryonic curves (8.1).
+- The GP baseline enforces only positive density at 0.5 kpc.
+- FIRE-2 mock curves use spherical baryon contributions and no gas kinematics.
