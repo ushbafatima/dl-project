@@ -73,6 +73,86 @@
           "p_noncircular": 1.0
         }
       }
+    },
+    "val_inner_bias": {
+      "n": 2000,
+      "sim": {
+        "observation": {
+          "p_inner_bias": 1.0
+        }
+      }
+    },
+    "val_noncircular": {
+      "n": 2000,
+      "sim": {
+        "observation": {
+          "p_noncircular": 1.0
+        }
+      }
+    },
+    "test_shift_ml": {
+      "n": 2000,
+      "sim": {
+        "ml_disk_prior": [
+          -0.15103,
+          0.2
+        ],
+        "ml_bulge_prior": [
+          -0.004902,
+          0.2
+        ]
+      }
+    },
+    "test_shift_mass": {
+      "n": 2000,
+      "sim": {
+        "halo": {
+          "mass_correction": [
+            0.4,
+            0.3
+          ]
+        }
+      }
+    },
+    "test_shift_errors": {
+      "n": 2000,
+      "sim": {
+        "observation": {
+          "error_misestimate_dex": 0.1
+        }
+      }
+    },
+    "test_shift_cores": {
+      "n": 2000,
+      "sim": {
+        "halo": {
+          "families": [
+            "burkert",
+            "pseudo_isothermal",
+            "core_nfw"
+          ],
+          "family_weights": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      }
+    },
+    "test_shift_cusps": {
+      "n": 2000,
+      "sim": {
+        "halo": {
+          "families": [
+            "nfw",
+            "einasto"
+          ],
+          "family_weights": [
+            1.0,
+            1.0
+          ]
+        }
+      }
     }
   }
 }

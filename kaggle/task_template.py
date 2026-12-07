@@ -1,7 +1,10 @@
 # runs on a kaggle cpu session. scripts/kaggle_run.py fills in JOB and pushes this file as a script kernel.
 # makes the data splits the task needs, runs its commands, and keeps everything under outputs/ as notebook output.
+import hashlib
 import json
+import shutil
 import subprocess
+from pathlib import Path
 
 JOB = json.loads("""__JOB__""")
 
@@ -16,6 +19,16 @@ if subprocess.run("git ls-remote --heads " + JOB["repo"], shell=True, capture_ou
 sh(f"git clone --depth 1 -b {JOB['branch']} {JOB['repo']} repo")
 sh("cd repo && git log -1 --oneline")
 sh("cd repo && pip install -q -e '.[mcmc]' zuko")
+# trained checkpoints from the attached private dataset, files named <run>__<file>
+for run in JOB.get("checkpoints", []):
+    found = {p.name.split("__", 1)[1]: p for p in Path("/kaggle/input").rglob(f"{run}__*")}
+    if set(found) != {"best.pt", "config.json"}:
+        raise SystemExit(f"checkpoint files missing for {run}: {sorted(found)}")
+    target = Path("repo/outputs/val_eval") / run
+    target.mkdir(parents=True, exist_ok=True)
+    for name, path in found.items():
+        shutil.copy(path, target / name)
+    print(f"checkpoint {run} sha256 {hashlib.sha256((target / 'best.pt').read_bytes()).hexdigest()[:16]}", flush=True)
 data_dir = f"data/sims/{JOB['data']}"
 sh(f"cd repo && python scripts/generate_data.py --config configs/data/{JOB['data']}.json --out {data_dir} "
    f"--splits {' '.join(JOB['splits'])}")

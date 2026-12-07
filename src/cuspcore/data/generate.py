@@ -59,5 +59,15 @@ def generate(spec: dict, out_dir: Path, workers: int = 1) -> dict:
         "seconds": round(time.time() - start, 1),
         "numpy_version": np.__version__,
     }
-    (out_dir / "meta.json").write_text(json.dumps(meta, indent=2))
+    _write_meta(out_dir / "meta.json", meta)
     return meta
+
+
+def _write_meta(path: Path, meta: dict) -> None:
+    """splits added later are merged into the existing record, so it always describes every split."""
+    if path.exists():
+        old = json.loads(path.read_text())
+        meta = {**meta, "spec": {**meta["spec"], "splits": {**old["spec"]["splits"], **meta["spec"]["splits"]}},
+                "resolved_sim_configs": {**old["resolved_sim_configs"], **meta["resolved_sim_configs"]},
+                "n_shards": old["n_shards"] + meta["n_shards"], "seconds": old["seconds"] + meta["seconds"]}
+    path.write_text(json.dumps(meta, indent=2))

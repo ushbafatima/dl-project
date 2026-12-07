@@ -8,6 +8,9 @@ cpu tasks (no gpu, run next to a gpu job) are named in TASKS:
     python scripts/kaggle_run.py push --task validate_mcmc --branch feature/mcmc-baselines
     python scripts/kaggle_run.py fetch --task validate_mcmc
 
+tasks that evaluate trained models need their checkpoints on kaggle first (a private dataset):
+    python scripts/kaggle_run.py upload --task eval_val
+
 needs the kaggle cli (pip install -e ".[kaggle]") and credentials: KAGGLE_API_TOKEN or ~/.kaggle/kaggle.json.
 the code that runs is the pushed branch on github, so push your commits first.
 """
@@ -24,11 +27,33 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 REPO_URL = "https://github.com/ushbafatima/dl-project.git"
 
+TEST_SPLITS = ["test", "test_dc14", "test_exact", "test_inner_bias", "test_noncircular"]
+VAL_SPLITS = ["val", "val_inner_bias", "val_noncircular"]
+CANDIDATES = ["transformer_flow_matching_full", "transformer_nsf_full", "deepset_nsf_full",
+              "transformer_nsf", "transformer_nsf_aug"]
+CHECKPOINT_DATASET = "cuspcore-checkpoints"
+CHECKPOINT_FILES = ("best.pt", "config.json")
+
 # cpu tasks: data config, splits to generate, commands run from the repo root. outputs/ is kept.
 TASKS = {
     "validate_mcmc": {"data": "small", "splits": ["val"], "commands": [
         "python -W ignore scripts/validate_mcmc.py calibration --n 200",
         "python -W ignore scripts/validate_mcmc.py agreement --n 12 --n-dynesty 4",
+    ]},
+    "validate_mcmc_60k": {"data": "small", "splits": ["val"], "commands": [
+        "python -W ignore scripts/validate_mcmc.py calibration --n 200 --max-steps 60000 --out outputs/validation/steps60k",
+    ]},
+    **{f"mcmc_{p}": {"data": "small", "splits": TEST_SPLITS, "commands": [
+        f"python -W ignore scripts/run_mcmc_baselines.py --profiles {p} --n-galaxies 500 --max-steps 60000",
+    ]} for p in ("nfw", "burkert", "gnfw")},
+    "mcmc_variants": {"data": "small", "splits": ["test"], "commands": [
+        f"python -W ignore scripts/run_mcmc_baselines.py --variant {v} --splits test --n-galaxies 500 --max-steps 60000"
+        for v in ("fixed_geometry", "fixed_ml")
+    ]},
+    # model selection on val, all candidates in one environment. runs live in outputs/val_eval, apart from local runs
+    "eval_val": {"data": "small", "splits": VAL_SPLITS, "gpu": True, "checkpoints": CANDIDATES, "commands": [
+        f"python -W ignore scripts/evaluate.py --run outputs/val_eval/{r} --data-dir data/sims/small --splits {s}"
+        for r in CANDIDATES for s in VAL_SPLITS
     ]},
 }
 
@@ -62,10 +87,12 @@ def build(args, user: str, slug: str) -> Path:
                "experiments": args.experiments, "max_minutes": args.max_minutes}
         template = (ROOT / "kaggle" / "job_template.py").read_text()
     (out / "job.py").write_text(template.replace("__JOB__", json.dumps(job)))
+    gpu = not args.task or TASKS[args.task].get("gpu", False)
+    datasets = [f"{user}/{CHECKPOINT_DATASET}"] if args.task and "checkpoints" in TASKS[args.task] else []
     meta = {"id": f"{user}/{slug}", "title": slug, "code_file": "job.py", "language": "python",
-            "kernel_type": "script", "is_private": True, "enable_gpu": not args.task, "enable_internet": True,
-            "dataset_sources": [], "competition_sources": [], "kernel_sources": []}
-    if not args.task:
+            "kernel_type": "script", "is_private": True, "enable_gpu": gpu, "enable_internet": True,
+            "dataset_sources": datasets, "competition_sources": [], "kernel_sources": []}
+    if gpu:
         meta["machine_shape"] = "NvidiaTeslaT4"
     (out / "kernel-metadata.json").write_text(json.dumps(meta, indent=2))
     return out
@@ -81,6 +108,25 @@ def kaggle_exe() -> str:
 
 def kaggle(*cmd: str) -> None:
     subprocess.run([kaggle_exe(), *cmd], check=True)
+
+
+def upload(user: str, runs: list[str]) -> None:
+    # flat files <run>__<file>, the task rebuilds the run folders
+    out = ROOT / "outputs" / "kaggle_push" / CHECKPOINT_DATASET
+    if out.exists():
+        shutil.rmtree(out)
+    out.mkdir(parents=True)
+    for run in runs:
+        for name in CHECKPOINT_FILES:
+            shutil.copy(ROOT / "outputs" / "runs" / run / name, out / f"{run}__{name}")
+    meta = {"title": CHECKPOINT_DATASET, "id": f"{user}/{CHECKPOINT_DATASET}", "licenses": [{"name": "CC0-1.0"}]}
+    (out / "dataset-metadata.json").write_text(json.dumps(meta, indent=2))
+    exists = subprocess.run([kaggle_exe(), "datasets", "status", f"{user}/{CHECKPOINT_DATASET}"],
+                            capture_output=True, text=True).returncode == 0
+    if exists:
+        kaggle("datasets", "version", "-p", str(out), "-m", "update checkpoints")
+    else:
+        kaggle("datasets", "create", "-p", str(out))  # private by default
 
 
 def fetch(user: str, slug: str) -> None:
@@ -99,7 +145,7 @@ def fetch(user: str, slug: str) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("action", choices=["push", "status", "fetch"])
+    parser.add_argument("action", choices=["push", "status", "fetch", "upload"])
     parser.add_argument("--data", default="small")
     parser.add_argument("--experiments", nargs="+", default=None)
     parser.add_argument("--task", choices=list(TASKS), default=None)
@@ -112,7 +158,9 @@ def main() -> None:
         raise SystemExit("give either --experiments or --task")
     user = kaggle_user(args.user)
     slug = f"cuspcore-task-{args.task}".replace("_", "-") if args.task else kernel_slug(args.data, args.experiments)
-    if args.action == "push":
+    if args.action == "upload":
+        upload(user, TASKS[args.task]["checkpoints"])
+    elif args.action == "push":
         kaggle("kernels", "push", "-p", str(build(args, user, slug)))
     elif args.action == "status":
         kaggle("kernels", "status", f"{user}/{slug}")
