@@ -46,6 +46,9 @@ def make_posterior(profile: str, curves: Curves, priors: FitPriors, rng: np.rand
     return post, post.start(laplace_starts(profile, curves, rng))
 
 
+MAX_REFILLS = 50  # gp: rounds of fresh joint draws before a galaxy is marked as having no slope
+
+
 def summarize(post, run: dict, rng: np.random.Generator, n_samples: int) -> dict:
     """inner slope draws (s, b), parameter draws (s, b, p), best-fit chi2 and diagnostics per galaxy."""
     b = len(run["samples"])
@@ -54,12 +57,20 @@ def summarize(post, run: dict, rng: np.random.Generator, n_samples: int) -> dict
         idx = np.array([g])
         pick = s[rng.choice(len(s), n_samples, replace=len(s) < n_samples)]
         slope = post.inner_slope(pick[None], idx, rng)[0]
-        # gp only: draws with negative density everywhere are rejected, the rest resampled to n_samples
-        ok = np.isfinite(slope)
-        invalid[g] = 1 - ok.mean()
-        if not ok.all():
-            keep = rng.choice(np.flatnonzero(ok), n_samples)
-            slope, pick = slope[keep], pick[keep]
+        # gp only: unphysical joint draws are dropped whole and replaced by fresh joint draws
+        tried, ok = len(slope), np.isfinite(slope)
+        slope, pick = slope[ok], pick[ok]
+        for _ in range(MAX_REFILLS):
+            if len(slope) >= n_samples:
+                break
+            more = s[rng.choice(len(s), n_samples)]
+            extra = post.inner_slope(more[None], idx, rng)[0]
+            tried += len(extra)
+            slope, pick = np.concatenate([slope, extra[np.isfinite(extra)]]), np.concatenate([pick, more[np.isfinite(extra)]])
+        invalid[g] = 1 - len(slope) / tried
+        if len(slope) < n_samples:  # almost every draw unphysical: no slope estimate for this galaxy
+            slope, pick = np.full(n_samples, np.nan), np.full((n_samples, s.shape[1]), np.nan)
+        slope, pick = slope[:n_samples], pick[:n_samples]
         slopes.append(slope)
         draws.append(pick)
         lp = post(s[None], idx)[0]

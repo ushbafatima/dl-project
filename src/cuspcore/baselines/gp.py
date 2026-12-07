@@ -7,8 +7,10 @@ with variance 4 v^2 e^2 + 2 e^4 (the variance of the square of a gaussian, v_obs
 so the gp marginal likelihood is exact in y. kernel: squared exponential in s, zero mean; amplitude
 half-normal with scale max(v_obs)^2, length scale log-uniform on [0.3, 3]. the hyperparameters and nuisances
 are sampled with the batched ensemble sampler, then y, y', y'' at 0.5 kpc are drawn jointly from the gp
-posterior and the density slope is gamma = 2 - (y' + y'') / (y + y'). draws with y + y' <= 0 (negative
-density) are rejected and the rejection rate is reported.
+posterior and the density slope is gamma = 2 - (y' + y'') / (y + y'). a draw is physical when the density
+is positive (y + y' > 0) and does not rise outward (gamma >= 0, i.e. 2 y + y' - y'' >= 0), the same
+condition every other method has through its profile family. unphysical draws are rejected as a whole
+(hyperparameters and curve together, protocol 5.4) and the rejection rate is reported.
 
 parameters: log10 a (gp amplitude, v^2 units), log10 l, log10 m/l disk, log10 m/l bulge, log10 distance
 factor, true inclination. same layout conventions as HaloPosterior.
@@ -129,26 +131,18 @@ class GPPosterior:
         prior[..., 0, 2] = prior[..., 2, 0] = -a2 / l2
         return mean, prior - np.einsum("...nk,...nj->...kj", v, v)
 
-    def inner_slope(self, x: np.ndarray, idx: np.ndarray | None = None, rng: np.random.Generator | None = None,
-                    return_rejected: bool = False):
+    def inner_slope(self, x: np.ndarray, idx: np.ndarray | None = None, rng: np.random.Generator | None = None):
         """one joint draw of (y, y', y'') per parameter row, turned into the slope at 0.5 kpc.
-        rows whose draw has y + y' <= 0 get a new draw (up to 50 tries); still invalid rows are nan."""
+        unphysical draws (density <= 0 or rising outward) are nan; the caller drops the whole row,
+        since redrawing only the curve would keep hyperparameters that mostly give unphysical curves."""
         idx = np.arange(self.curves.radius.shape[0]) if idx is None else idx
         rng = rng or np.random.default_rng(0)
         mean, cov = self.conditional_at(x, idx)
         chol = np.linalg.cholesky(cov + 1e-9 * np.eye(3) * np.abs(cov[..., :1, :1]).max())
-        slope = np.full(x.shape[:-1], np.nan)
-        rejected = np.zeros(x.shape[:-1])
-        for _ in range(50):
-            todo = np.isnan(slope)
-            if not todo.any():
-                break
-            draw = mean + np.einsum("...kj,...j->...k", chol, rng.normal(size=mean.shape))
-            y, y1, y2 = np.moveaxis(draw, -1, 0)
-            good = todo & (y + y1 > 0)
-            slope = np.where(good, 2 - (y1 + y2) / np.where(good, y + y1, 1.0), slope)
-            rejected += todo & ~good
-        return (slope, rejected) if return_rejected else slope
+        draw = mean + np.einsum("...kj,...j->...k", chol, rng.normal(size=mean.shape))
+        y, y1, y2 = np.moveaxis(draw, -1, 0)
+        physical = (y + y1 > 0) & (2 * y + y1 - y2 >= 0)
+        return np.where(physical, 2 - (y1 + y2) / np.where(physical, y + y1, 1.0), np.nan)
 
     def chi2(self, x: np.ndarray, idx: np.ndarray) -> np.ndarray:
         """velocity chi2 of the gp posterior mean curve at the data, a fit-quality summary."""

@@ -38,7 +38,7 @@ From the proposal (October 2026):
 | limitation: the prior shapes the inner slope | prior-shift sets (11), data-sufficiency (10) |
 | limitation: circular orbits, spherical halos, disequilibrium tested roughly | test_noncircular (2) |
 | added limitation: no pressure-support (asymmetric drift) correction; shared with most SPARC curves, largest in slow dwarfs | stated with the SPARC results (8) |
-| added limitation: the GP enforces only positive density at 0.5 kpc, not a monotone profile, by design | stated with 5.4 |
+| added limitation: the GP enforces positive and non-increasing density at 0.5 kpc only, not a monotone profile at all radii | stated with 5.4 |
 | limitation: a good fit is not a true profile | test_exact (2), FIRE-2 (9) |
 
 RQ1 is answered by sections 3, 4, 9 and 10. RQ2 by sections 5 and 6.
@@ -167,8 +167,11 @@ A GP on the dark matter contribution y(r) = v_dm^2(r) as a function of s = ln r 
 - emcee (64 walkers, same convergence rule as 5.2) samples M/L, distance, inclination and the two
   kernel hyperparameters from the GP marginal likelihood with the same nuisance priors as 5.2.
 - For each sample, y, y' and y'' at 0.5 kpc are drawn jointly from the GP posterior and
-  gamma = 2 - (y' + y'') / (y + y'). Draws with y + y' <= 0 (negative density) are rejected and the
-  rejection rate is reported.
+  gamma = 2 - (y' + y'') / (y + y'). A draw is kept only if it is physical: positive density (y + y' > 0)
+  and density not rising outward (gamma >= 0). Unphysical draws are rejected as a whole (hyperparameters
+  and curve together, then fresh joint draws), which conditions the posterior on a physical halo; redrawing
+  only the curve would bias the hyperparameters. The rejection rate is reported per galaxy. A galaxy with
+  fewer than n physical draws after 50 refill rounds has no GP slope and is counted, not dropped silently.
 - Where the innermost point is far outside 0.5 kpc the GP posterior is wide. That is the intended,
   honest behaviour of a non-parametric method.
 
@@ -324,6 +327,7 @@ timing on 20 **val** galaxies. To be filled in.
 | 2026-12-07 | MCMC halo amplitude sampled as log v^2 / (4 pi G) at the outermost radius instead of log rho | rho and r_s are strongly degenerate and chains mixed slowly. exact change of variables (Jacobian 1), the flat (log rho, log r_s) prior box is unchanged |
 | 2026-12-07 | 5.2 run with a batched affine-invariant sampler (the emcee stretch move, vectorized over galaxies), 32 walkers; emcee with 200 walkers (Li et al.) kept as the reference on val galaxies | emcee per galaxy took 20 to 170 s, mostly python overhead; batched is about 12x faster with the same answers on the first val galaxies. accepted only if scripts/validate_mcmc.py passes (calibration on mocks and agreement with emcee and dynesty) |
 | 2026-12-07 | bulge M/L is a parameter for every galaxy; without a bulge it only follows its prior | one parameter layout for the batch; it has no effect on the curve, so other marginals are unchanged |
+| 2026-12-07 | GP (5.4) also requires gamma(0.5 kpc) >= 0, and rejects unphysical draws as whole joint draws instead of redrawing the curve | physics: for a spherical halo with isotropic or radially biased orbits the density cannot rise outward (Eddington; An & Evans 2006 at the centre), and every other method already has gamma >= 0 through its profile family, so without it the GP alone could return impossible slopes. statistics: redrawing only the curve kept hyperparameters at full weight that mostly give unphysical curves, a biased posterior. decided after a 32-galaxy val sanity run (slopes from -2.6 to 6.5), before any GP result on test |
 
 ## 16. Limitations and out of scope (stated in the paper)
 
@@ -335,5 +339,6 @@ timing on 20 **val** galaxies. To be filled in.
 - The prior shapes the inner slope where data are weak; quantified by the data-sufficiency map (10) and
   the prior-shift sets (11), not removed.
 - Real data limited to SPARC: no other public sample has per-radius baryonic curves (8.1).
-- The GP baseline enforces only positive density at 0.5 kpc.
+- The GP baseline enforces positive, non-increasing density only at 0.5 kpc, not a monotone profile at all radii;
+  tangentially biased orbits, which could allow a rising density, are excluded like in every other method.
 - FIRE-2 mock curves use spherical baryon contributions and no gas kinematics.

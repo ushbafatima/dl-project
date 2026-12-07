@@ -124,3 +124,14 @@ def test_gp_runs_through_the_shared_sampler():
     run = sample(post, post.start(), np.random.default_rng(0), EnsembleSettings(max_steps=1000, block=500))
     out = summarize(post, run, np.random.default_rng(1), 200)
     assert out["slope_samples"].shape == (200, 4) and np.all(np.isfinite(out["slope_samples"]))
+    assert np.all(out["slope_samples"] >= 0)  # density never rises outward
+
+
+def test_gp_slope_draws_are_physical_or_nan():
+    from cuspcore.baselines.gp import GPPosterior
+    data, curves = _sims(3, seed=7)
+    post = GPPosterior(curves)
+    x = np.repeat(post.start()[:, None], 2000, axis=1)
+    x[..., 1] = np.log10(0.3)  # short length scale: wide posterior at 0.5 kpc, many unphysical draws
+    slope = post.inner_slope(x, np.arange(3), np.random.default_rng(0))
+    assert np.isnan(slope).any() and np.all(slope[np.isfinite(slope)] >= 0)
