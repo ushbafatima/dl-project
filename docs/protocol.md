@@ -173,8 +173,8 @@ Least squares, halo parameters and both M/L free with a lognormal prior, distanc
 fixed at catalog values, errors from (J^T J)^-1. This is how many cusp / core papers quote errors.
 
 ### 5.2 Parametric MCMC (emcee), the fair baseline
-Follows Li et al. 2020 (arXiv 2001.10538): affine-invariant ensemble sampler, M/L, distance and
-inclination marginalized.
+The standard setup of Bayesian SPARC halo fits (most recently Hayashi et al. 2026, PASJ 78, 745): emcee
+affine-invariant ensemble sampler, M/L, distance and inclination marginalized.
 - Profiles: NFW (log rho_s, log r_s), Burkert (log rho_0, log r_0), gNFW (+ inner slope in [0, 2]).
 - Nuisances: log M/L disk and bulge (bulge only if the galaxy has one), log10 distance factor, inclination.
 - Priors on synthetic data: exactly the simulator's nuisance priors (M/L lognormal 0.2 dex around 0.5 / 0.7,
@@ -184,10 +184,11 @@ inclination marginalized.
   The halo prior differs: the network learns the simulator's halo prior, the fits use flat priors as
   published fits do. Part of any gain of the network can come from this better prior; that is stated
   with the results, and the prior-shift sets (11) show what happens when the network's prior is wrong.
-- Priors on SPARC: Li et al. 2020 (M/L lognormal 0.1 dex), so our fits can be checked against their catalog.
+- Priors on SPARC: the same as on synthetic data (the network's priors), so the network and the fits are
+  compared under one prior (decided 2026-12-08, section 15).
 - Likelihood: Gaussian with the quoted errors, the same forward model as the simulator (halo evaluated at
   true radii, baryon curves scaled by the distance factor, velocities by the sin(i) ratio).
-- Sampler: 200 walkers (Li et al.), started in a small ball around the Laplace best fit, stretch move a = 2.
+- Sampler: 200 walkers, started in a small ball around the Laplace best fit, stretch move a = 2.
   Run in blocks until the chain is longer than 50 integrated autocorrelation times (emcee guideline),
   burn-in 5 times tau, at most 20000 steps. Galaxies that do not converge are flagged and reported, not dropped.
 - gamma at 0.5 kpc is computed per sample in the true frame.
@@ -304,20 +305,33 @@ nuisances (2 to 3), and from the profile shape assumption (3 to 4 and 5).
   Per-galaxy call: core if P(gamma < 0.5) >= 0.95, cusp if P(gamma > 0.8) >= 0.95, otherwise undecided;
   P(core) and P(cusp) are reported for every galaxy. Constrained (section 10): S >= 0.75.
 - Checks: posterior predictive reproduces the observed curve; gamma and the cusp / core call agree with our
-  MCMC fits and with the Li et al. 2020 catalog (agreement rate, and the disagreements listed with reasons);
-  our MCMC with Li priors must reproduce Li's best-fit parameters (a check of our own code);
-  inner slopes compared with Hayashi et al. (PASJ 78, 745; arXiv 2507.22155; 115 SPARC galaxies), the most
-  recent peer-reviewed free-slope analysis of SPARC;
-  M/L fixed vs free; data-sufficiency (section 10).
+  MCMC fits (NFW, Burkert, gNFW, GP; agreement rate, disagreements listed with reasons); inner slopes and
+  disk M/L compared with Hayashi et al. 2026 (PASJ 78, 745, doi 10.1093/pasj/psag016; 115 SPARC galaxies),
+  the most recent peer-reviewed free-slope analysis of SPARC; M/L fixed vs free; data-sufficiency (section 10).
+- Baseline priors on SPARC (written 2026-12-08, before any baseline run on SPARC): our priors (the network's,
+  M/L 0.2 dex) for NFW, Burkert, gNFW and GP, halo priors our flat box in log rho, log r_s.
 - Hayashi comparison, exact definition (written 2026-12-08, before any network or baseline posterior on
   SPARC was looked at). Their gamma is the asymptotic slope (r -> 0) of a generalized Hernquist profile, not
   the slope at 0.5 kpc, so the numbers are not compared directly. From their Table A.1 (per-galaxy medians,
   read from the arXiv source) their slope at 0.5 kpc is gamma + (beta - gamma) x^alpha / (1 + x^alpha),
   x = 0.5 kpc / b_halo (in the disk plane, where their flattened radius equals R). They publish medians, not
   posteriors, so this is the slope of the median profile, a point value. Reported on the galaxies in both
-  samples: whether that value lies inside our 68 / 95% interval, the rate of opposite calls (our call core
+  samples, for the network and for our gNFW MCMC (the free-slope fit closest to theirs): whether that value
+  and their disk M/L median lie inside our 68 / 95% intervals, the rate of opposite calls (our call core
   while their value is above 0.8, or the reverse), and the list of such galaxies. Their priors differ from ours
   (M/L lognormal 0.1 dex, flat gamma in [0, 2], at least 9 points), which is stated next to the result.
+- Population-level comparison with published 2025+ SPARC studies (written 2026-12-08, before any SPARC
+  posterior). Eligible: peer-reviewed, 2025 or later, SPARC rotation curves, an inner-slope or cusp / core
+  result. Checked on Crossref the same day:
+  - Hayashi et al. 2026 (PASJ 78, 745): per galaxy (above), and their trend of cores with galaxy mass against
+    our P(core) against stellar mass.
+  - Williams, Hjorth & Skillman 2025 (JCAP 08, 052, doi 10.1088/1475-7516/2025/08/052): 96 galaxies
+    (last velocity below about 200 km/s, curve spanning a decade in radius), 56 cored by their log-slope
+    threshold. No per-galaxy slopes are published and M/L, distance and inclination are not marginalized, so
+    only the fraction is compared: our fraction of core calls among galaxies meeting their selection, with the
+    differences in definition stated. Qualitative agreement only, no pass / fail.
+  Not used: preprints without a published version (Shinozaki et al. 2026, arXiv 2601.13868; Da Silva 2026,
+  arXiv 2610.05871) and pre-2025 analyses (Li et al. 2020; Khelashvili et al. 2023), per the literature rule.
 - Population result: P(core) against stellar mass, using only galaxies the data constrain.
 
 ### 8.1 Real galaxies beyond SPARC (priority 2, if the data qualify)
@@ -434,6 +448,7 @@ timing on 20 **val** galaxies. To be filled in.
 | 2026-12-07 | bulge M/L is a parameter for every galaxy; without a bulge it only follows its prior | one parameter layout for the batch; it has no effect on the curve, so other marginals are unchanged |
 | 2026-12-07 | final model is a continuous normalizing flow trained by flow matching, not the discrete normalizing flow (NSF) named in the proposal | the selection rule of section 4, written before the results, picked it on val: best RMSE and AUC within the coverage window. it is still a normalizing flow (continuous time) over the same 13-D theta, so the promised joint posterior is delivered; the NSF models stay in every table as the comparison |
 | 2026-12-07 | GP (5.4) also requires gamma(0.5 kpc) >= 0, and rejects unphysical draws as whole joint draws instead of redrawing the curve | physics: for a spherical halo with isotropic or radially biased orbits the density cannot rise outward (Eddington; An & Evans 2006 at the centre), and every other method already has gamma >= 0 through its profile family, so without it the GP alone could return impossible slopes. statistics: redrawing only the curve kept hyperparameters at full weight that mostly give unphysical curves, a biased posterior. decided after a 32-galaxy val sanity run (slopes from -2.6 to 6.5), before any GP result on test |
+| 2026-12-08 | no comparison with the Li et al. 2020 halo catalog; Hayashi et al. 2026 is the external comparison, and the SPARC baselines use the network's priors only | the instructor asks for 2025+ peer-reviewed literature. Li et al. 2020 is released only as raw chains; its role as a check of our MCMC code is already covered by the 500-mock calibration and the agreement with emcee and dynesty (5.2). "agrees with formula fits" (proposal) is our own NFW, Burkert and gNFW fits on SPARC. decided before any SPARC fit was run |
 
 ## 16. Limitations and out of scope (stated in the paper)
 

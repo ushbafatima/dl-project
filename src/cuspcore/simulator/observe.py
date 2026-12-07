@@ -54,7 +54,7 @@ class Nuisance:
 
 
 def sample_nuisance(rng: np.random.Generator, n: int, cfg: ObservationConfig) -> Nuisance:
-    """gaussian prior on the true value centred on the catalog value (as in li et al. 2020)."""
+    """gaussian prior on the true value centred on the catalog value (as in published sparc fits)."""
     inc_obs = rng.uniform(*cfg.inclination_range, n)
     inc_err = rng.uniform(*cfg.inclination_error_range, n)
     rel_err = rng.uniform(*cfg.distance_error_range, n)

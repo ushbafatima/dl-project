@@ -1,7 +1,7 @@
 """log posterior of parametric halo fits with m/l, distance and inclination as free nuisances,
 for a batch of galaxies at once.
 
-follows li et al. 2020 (arXiv 2001.10538): flat priors on log rho and log r_s, lognormal m/l,
+the standard setup of bayesian sparc halo fits: flat priors on log rho and log r_s, lognormal m/l,
 gaussian distance and inclination around the catalog values. on simulated data the nuisance priors
 are exactly the simulator's, so the fits get the true priors. the forward model is the simulator's:
 halo at true radii, catalog baryon v^2 scaled by the distance factor, velocities by the sin(i) ratio.
@@ -46,9 +46,6 @@ class FitPriors:
     ml_bulge: tuple[float, float] = SimConfig().ml_bulge_prior
     free_ml: bool = True
     free_geometry: bool = True  # distance and inclination
-
-
-LI2020_PRIORS = FitPriors(ml_disk=(np.log10(0.5), 0.1), ml_bulge=(np.log10(0.7), 0.1))
 
 
 @dataclass

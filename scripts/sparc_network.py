@@ -23,8 +23,9 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from cuspcore.constants import CLASSIFY_RADIUS_KPC, CORE_MAX_SLOPE, CUSP_MIN_SLOPE  # noqa: E402
+from cuspcore.constants import CLASSIFY_RADIUS_KPC  # noqa: E402
 from cuspcore.data.sparc import load_sparc, to_split  # noqa: E402
+from cuspcore.evaluation.calls import CALL_PROB, slope_calls  # noqa: E402
 from cuspcore.data.store import load_split  # noqa: E402
 from cuspcore.evaluation.ood import PPC_FLAG_P, ood_flags, training_ranges  # noqa: E402
 from cuspcore.evaluation.posterior_metrics import inner_slope  # noqa: E402
@@ -33,14 +34,12 @@ from cuspcore.evaluation.sampling import pooled_samples  # noqa: E402
 from cuspcore.simulator.theta import THETA_NAMES  # noqa: E402
 from cuspcore.training.utils import pick_device, set_seed  # noqa: E402
 
-CALL_PROB = 0.95
 CONSTRAINED_S = 0.75
 SCIENCE_MAX_QUALITY, SCIENCE_MIN_INC = 2, 30.0
 
 
 def galaxy_table(galaxies, data, slopes, p, flags, var_prior) -> pd.DataFrame:
-    p_core, p_cusp = (slopes < CORE_MAX_SLOPE).mean(0), (slopes > CUSP_MIN_SLOPE).mean(0)
-    call = np.where(p_core >= CALL_PROB, "core", np.where(p_cusp >= CALL_PROB, "cusp", "undecided"))
+    calls = slope_calls(slopes)
     s = 1 - slopes.var(0) / var_prior
     info = lambda key: np.array([g.info[key] for g in galaxies], dtype=float)
     radius = np.where(data["radius"] > 0, data["radius"], np.inf)
@@ -48,9 +47,7 @@ def galaxy_table(galaxies, data, slopes, p, flags, var_prior) -> pd.DataFrame:
         "name": [g.name for g in galaxies], "quality": info("quality").astype(int), "inclination": info("inclination"),
         "l36": info("l36"), "n_points": data["n_points"].astype(int),
         "data_inside_0p5kpc": radius.min(1) < CLASSIFY_RADIUS_KPC,
-        "gamma_median": np.median(slopes, 0), "gamma_q16": np.quantile(slopes, 0.16, 0),
-        "gamma_q84": np.quantile(slopes, 0.84, 0), "p_core": p_core, "p_cusp": p_cusp, "call": call,
-        "contraction_s": s, "constrained": s >= CONSTRAINED_S, "ppc_p": p,
+        **calls, "contraction_s": s, "constrained": s >= CONSTRAINED_S, "ppc_p": p,
     })
     for reason, flag in flags.items():
         table[f"ood_{reason}"] = flag

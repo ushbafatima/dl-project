@@ -8,7 +8,7 @@ values of val galaxies, with true parameters drawn from the fit prior. the poste
 68 / 95% intervals must contain the truth at those rates (simulation-based calibration). the halo box is
 narrowed to physical velocities (40 to 200 km/s at the last point, r_s 1 to 20 kpc) for this check only;
 the same box is used to draw the truths and to fit, which keeps the check exact.
-agreement: on val galaxies with the real priors, the batched sampler against emcee (li et al. setup,
+agreement: on val galaxies with the real priors, the batched sampler against emcee (standard sparc setup,
 200 walkers) and dynesty, the same posterior written three ways of sampling it.
 writes outputs/validation/mcmc_<check>.json.
 """

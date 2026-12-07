@@ -1,7 +1,7 @@
 """mcmc fits of the parametric baselines: batched ensemble sampler for whole splits, emcee as the reference.
 
 both samplers use the same HaloPosterior, so a comparison between them checks the sampler alone.
-start points come from the laplace fits (fit.py), in a small ball as in li et al. 2020.
+start points come from the laplace fits (fit.py), in a small ball.
 """
 
 from __future__ import annotations
@@ -126,7 +126,7 @@ def mcmc_split(profile: str, curves: Curves, priors: FitPriors | None = None,
 def emcee_reference(profile: str, curves: Curves, i: int, rng: np.random.Generator,
                     priors: FitPriors | None = None, n_walkers: int = 200, max_steps: int = 20000,
                     n_samples: int = 1000) -> dict:
-    """one galaxy with emcee itself (li et al. 2020 setup, 200 walkers), same posterior and stopping rule."""
+    """one galaxy with emcee itself (standard sparc setup, 200 walkers), same posterior and stopping rule."""
     priors = priors or FitPriors()
     post = HaloPosterior(profile, subset(curves, np.array([i])), priors)
     x0 = post.start(laplace_starts(profile, post.curves, rng))[0]
