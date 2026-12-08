@@ -483,6 +483,19 @@ dynesty, all 175 SPARC galaxies once per method. FIRE-2 (section 9) waits on the
 "SBC and TARP clean" is read as: every SBC KS distance below the Bonferroni 5% critical value for the
 number of quantities tested, and TARP area below 0.02. Scored on the ensemble (section 12).
 
+Outcome on the ensemble (2026-12-08, outputs/runs/ensemble_fm, small test splits, 2000 galaxies each):
+- test: slope coverage 0.694 / 0.952, RMSE 0.298, AUC 0.935, confidently wrong 0.0%, TARP 0.010: met.
+  SBC worst KS 0.043 (gamma at 2 kpc) against the Bonferroni limit 0.041 for 21 quantities: missed narrowly.
+- test_dc14: slope 0.671 / 0.958 and AUC 0.950 (met), but SBC on the slope knots fails (0.37): the profile
+  away from 0.5 kpc is miscalibrated for an unseen family. Claims about unseen families are therefore made for
+  gamma(0.5 kpc) only, never for the full profile (written before the analysis).
+- test_inner_bias 0.634 / 0.914 and test_noncircular 0.574 / 0.855 (confidently wrong 1.0%): coverage target
+  missed on both, the known weakness (4.1).
+- prior shift (11): slope coverage within 3 points for M/L, halo mass, errors and cores only; cusps only
+  over-covers (0.794 / 0.986), never overconfident.
+- Baseline comparisons use the first 500 galaxies of each split, the galaxies the baselines were run on
+  (section 5); the network's 2000-galaxy numbers are reported separately (written before the analysis).
+
 ## 15. Deviations log
 
 | date | change | reason |
