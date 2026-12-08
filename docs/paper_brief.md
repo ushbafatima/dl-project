@@ -1,0 +1,436 @@
+# Paper brief: neural posterior inference of cusp and core profiles from galaxy rotation curves
+
+Everything needed to write the paper in one place: the story, the methods, every design decision with its
+reason, every result with its uncertainty and source file, the limitations and the literature.
+`docs/protocol.md` remains the dated, authoritative record; this brief summarizes it for writing.
+Numbers here are copied from the result files named next to them. If a number in the paper ever differs
+from the file, the file is right.
+
+Status: 2026-12-08. Two results are pending (exact-posterior check, ensemble weakness check and fixed-M/L
+intervals); they are marked PENDING below.
+
+---
+
+## 1. The story in five sentences
+
+1. Whether dark matter halos have cusps (density slope near 1 at the centre) or cores (near 0) is usually
+   decided by fitting one assumed profile (NFW, Burkert) to a rotation curve, and the answer is then largely
+   decided by that assumption.
+2. We train a neural posterior estimator on 500,000 simulated SPARC-like galaxies to infer a flexible halo
+   profile jointly with the stellar mass-to-light ratios, distance and inclination, and we report the slope
+   at 0.5 kpc with calibrated uncertainty.
+3. On held-out simulations it is calibrated (68 / 95% intervals contain the truth 69 / 95% of the time),
+   stays calibrated when its own prior is wrong, and beats carefully calibrated MCMC fits of NFW, Burkert and
+   generalized NFW and a Gaussian process, whose overconfidence we decompose into its sources.
+4. A data-sufficiency map shows where rotation curves can decide the slope at all: almost always with points
+   inside 0.5 kpc and a dark-matter-dominated centre, rarely otherwise.
+5. On the 175 SPARC galaxies, most cannot be decided; the few confident calls are cores, agree with an
+   independent 2026 analysis (Hayashi et al.) with zero contradictions, but depend on the circular-orbit
+   assumption, while fixed-shape fits return whatever shape they assume.
+
+## 2. Claims we can make, and how strongly
+
+| Claim | Evidence | Strength |
+|---|---|---|
+| The network's inner-slope posteriors are calibrated on clean simulated data | ensemble test coverage 0.694 / 0.952, TARP 0.010 (sec. 6.1) | strong |
+| They stay calibrated when the network's prior is wrong | 5 prior-shift sets, all within 3 points or over-covering (sec. 6.3) | strong |
+| Calibrated for a halo family never seen in training, at 0.5 kpc | DC14: 0.671 / 0.958; the full profile away from 0.5 kpc is not (SBC 0.37) | strong for gamma(0.5 kpc) only |
+| Standard fits are overconfident, mainly from the assumed shape | overconfidence decomposition (sec. 6.4) | strong |
+| The network beats every baseline | paired bootstrap on the same galaxies (sec. 6.2) | strong, except DC14 68% coverage and AUC (tie with gNFW) |
+| We map where the data can decide the slope | data-sufficiency map, SPARC prediction 52 vs actual 53 (sec. 6.6) | strong |
+| Most SPARC galaxies cannot decide cusp vs core | 108 of 119 undecided (sec. 6.7) | strong, it is what calibrated inference says |
+| SPARC confident calls are cores | 11 of 11 decided are cores, 0 contradictions with Hayashi et al. 2026 | moderate: none survives the sensitivity model |
+| P(core) rises with stellar mass | 0.63, 0.57, 0.85 by tercile, intervals overlap partly | suggestive only, say "consistent with" |
+| The network's advantage is correct inference, not only its prior | exact-posterior check | PENDING |
+| Robust to non-circular motions | no: coverage 0.574 / 0.855 under them, and the predictive flag does not catch it | a stated limitation |
+
+Words to avoid: "solves the cusp-core problem", "proves cores", "the profile of galaxy X is", any claim about
+the full profile shape for unseen families, any claim at radii other than 0.5 kpc as a headline.
+
+## 3. Suggested paper outline
+
+1. Introduction: cusp-core problem; fixed-profile fits decide by assumption; gap (no amortized, calibration-
+   tested joint posterior over a flexible inner profile with baryons and nuisances for disk rotation curves).
+2. Data and simulator (sec. 4.1 here).
+3. Method: network, training, selection, ensemble (sec. 4.2 to 4.4).
+4. Baselines and evaluation protocol (sec. 4.5, 4.6), pre-registration (sec. 5).
+5. Results on simulations: calibration, comparison, overconfidence decomposition, robustness, exact check.
+6. Data sufficiency.
+7. SPARC: calls, sensitivity, external comparison, population trend.
+8. Limitations, conclusion.
+
+---
+
+## 4. Methods
+
+### 4.1 Simulator (src/cuspcore/simulator)
+
+- **Units:** kpc, km/s, solar masses, luminosity at 3.6 micron (SPARC band).
+- **Baryons:** total 3.6 micron luminosity log-uniform in 1e7 to 5e11 Lsun (log L in [7, 11.7]); exponential
+  stellar disk, optional bulge, HI gas disk (gas mass = 1.33 x HI, as SPARC). Curves stored like SPARC: disk
+  and bulge at M/L = 1, gas signed (negative where it pulls outward).
+- **Stellar mass-to-light:** lognormal, 0.2 dex, centred on 0.5 (disk) and 0.7 (bulge), the standard
+  3.6 micron values.
+- **Halo mass:** stellar-to-halo relation (Moster et al.) with a correction and scatter; concentration from
+  Dutton and Maccio with scatter.
+- **Halo shape families (training):** random monotone spline (35%), NFW, Einasto, Burkert, pseudo-isothermal,
+  coreNFW (13% each). **DC14 is held out** for testing. Amplitude matched to the enclosed mass within
+  5 disk scale lengths of a reference NFW halo, with scatter.
+- **Profile representation (what the network infers):** the logarithmic density slope at 8 knots,
+  0.25 to 32 kpc, a factor 2 apart, joined by a monotone (PCHIP) spline in ln r and held constant beyond the
+  ends, plus the density at 1 kpc. Slopes are monotone non-decreasing outward, inner slope at most 2
+  (finite central mass), all at most 4. They are stored in an unconstrained form so every network draw is a
+  valid profile.
+- **Observation model:** catalog inclination uniform 25 to 89 deg with error 1 to 10 deg (true inclination =
+  catalog + Gaussian error, reflected at 90); relative distance error 0.02 to 0.32 (true distance =
+  catalog x lognormal factor); 4 to 120 radii with uniform, hybrid or irregular spacing like SPARC; quoted
+  errors roughly constant in km/s within a galaxy; Gaussian noise with the quoted errors; galaxies with any
+  observed velocity above 450 km/s or non-positive v^2 are redrawn.
+- **Parameters inferred (13):** log density at 1 kpc, 8 slope knots, log M/L disk, log M/L bulge, log
+  distance factor, inclination offset.
+- **Main quantity:** the slope gamma at 0.5 kpc in the true (distance-corrected) frame. **Cusp if gamma > 0.8,
+  core if gamma < 0.5**, in between unlabeled for classification.
+- **Systematics (test sets only, and the sensitivity model):** inner bias (inner velocities lowered, up to
+  30%), non-circular motions (up to 6 km/s), quoted errors misestimated.
+
+### 4.2 Network (src/cuspcore/models)
+
+- **Inputs per point:** log10 r and every velocity (observed, error, gas, disk, bulge) divided by the galaxy's
+  velocity scale max |v_obs|. **Per galaxy:** catalog inclination and its error, relative distance error,
+  log velocity scale, log last radius, log number of points, bulge flag. So the absolute scales are kept.
+- **Encoder:** set transformer (3 self-attention layers, width 128, 4 heads, attention pooling with 4 learned
+  seeds), a 64-dimensional summary. A set model, so it handles any number and spacing of points.
+- **Posterior head (selected):** conditional flow matching, a continuous-time normalizing flow (MLP 4 x 256,
+  SiLU, Fourier time features), sampled with 50 RK4 steps. Log densities via the probability-flow ODE.
+- **Training:** 500,000 simulated galaxies, 60 epochs, batch 256, AdamW lr 5e-4 with warm-up and cosine decay,
+  weight decay 1e-4, gradient clipping 1.0; observation noise redrawn every epoch (effectively infinite noise
+  realizations).
+- **Final model:** the ensemble of 3 seeds, pooling an equal number of draws from each (about 1000 per galaxy).
+- **Inference cost:** about 40 ms per galaxy on a GPU for the ensemble's 1000 draws, against seconds to
+  minutes per galaxy for MCMC.
+
+### 4.3 Model selection (protocol sec. 4), decided before results
+
+- **Candidates:** encoders MLP, CNN, DeepSet, set transformer; heads neural spline flow (NSF), RealNVP, mixture
+  density network, flow matching; 50k and 500k training galaxies; with and without augmentation.
+- **Rule:** among models whose all-parameter coverage on **val** is within 3 points of 68 / 95%, pick the best
+  slope RMSE and AUC (paired bootstrap). Val loss is not compared because flow matching uses a different loss.
+- **Outcome:** transformer + flow matching (500k), 0.690 / 0.951 on val; better than transformer NSF 50k
+  (RMSE -0.035 [-0.045, -0.026], AUC +0.031 [+0.021, +0.041]). The 500k NSF and DeepSet models were too
+  cautious (coverage 0.74 / 0.96), outside the window.
+- **Augmentation rule:** adopt training with systematics only if it improves coverage under systematics
+  without costing more than 0.01 AUC on clean val. It improved coverage (+0.03 and +0.06) but cost 0.038 AUC,
+  so **the clean model stays**; the augmented model is kept as the **sensitivity model** for SPARC.
+
+### 4.4 Ensemble (protocol sec. 12)
+
+Pooling 3 seeds was decided before selection. Seeds agree within about 0.01 on every metric; the ensemble is
+slightly better than a single seed on the same galaxies (test coverage 0.694 vs 0.692, RMSE 0.298 vs 0.300).
+
+### 4.5 Baselines (protocol sec. 5)
+
+All run on the **first 500 galaxies of each test split**, the same galaxies as the network rows in the tables.
+
+| Baseline | What it is | Priors |
+|---|---|---|
+| Laplace (NFW, Burkert, gNFW) | least squares, errors from the curvature; distance and inclination fixed | M/L lognormal |
+| MCMC (NFW, Burkert, gNFW) | affine-invariant ensemble sampler (emcee stretch move, batched), M/L, distance, inclination marginalized; 60,000 steps max, converged at 50 autocorrelation times | **the simulator's true nuisance priors** (most favourable to the fits); flat halo priors as published fits use |
+| MCMC variants | distance and inclination fixed; M/L fixed | same |
+| Gaussian process | GP on v_dm^2 in ln r, exact marginal likelihood given the nuisances; slope from joint draws of the curve and its derivatives | same nuisance priors |
+| Bayes factors (dynesty) | NFW vs Burkert evidence, 50 galaxies, 3 repeats | same |
+
+Checks of the baselines themselves:
+- **MCMC calibration on 500 mocks per profile** (true posterior known): NFW passes every check; Burkert fails
+  only on its amplitude (68% coverage 0.624, slope fine); gNFW calibrated on every quantity but 94.8% of chains
+  converged against a 95% bar. Reported as is, not rerun to pass.
+- MCMC agrees with emcee (200 walkers) and dynesty on val galaxies.
+- dynesty's evidence errors are trustworthy: scatter between runs 0.15 vs reported 0.14.
+- GP: a physical condition was added (density positive and not rising outward at 0.5 kpc), with unphysical
+  draws rejected as whole joint draws (sec. 5).
+
+### 4.6 Evaluation (protocol sec. 3)
+
+- Per method and split: 68 / 95% coverage of the true gamma(0.5 kpc), RMSE of the posterior median, cusp /
+  core AUC and accuracy, **confidently wrong** (more than 95% posterior mass on the wrong class), SBC (KS
+  distance of ranks), TARP area, posterior predictive checks.
+- **Uncertainty:** 1000 bootstrap resamples of galaxies, 95% percentile intervals. Two methods are compared
+  with a **paired** bootstrap on the same galaxies; "significant" means the interval excludes zero.
+- **Test splits (2000 galaxies each):** test (clean), test_dc14 (held-out family), test_exact (analytic
+  profiles instead of their spline fits), test_inner_bias, test_noncircular, and 5 prior-shift sets.
+
+### 4.7 SPARC (protocol sec. 8)
+
+- 175 galaxies, used only for testing. **Science subset:** quality 1 or 2 and inclination at least 30 deg.
+- **Out-of-distribution flags, fixed before any posterior:** any curve property outside the training range, or
+  catalog values outside the simulator's boxes, inclination below 25 deg, or a posterior predictive p-value
+  below 0.01. Flagged galaxies are reported separately.
+- **Per-galaxy call:** core if P(gamma < 0.5) >= 0.95, cusp if P(gamma > 0.8) >= 0.95, else undecided.
+- **Constrained:** contraction S = 1 - var_posterior / var_prior >= 0.75.
+- **Sensitivity rule:** a call that changes under the sensitivity model (trained with systematics) is reported
+  as depending on the circular-orbit assumption.
+- Baselines on SPARC use the network's priors, so everything is compared under one prior.
+
+---
+
+## 5. Design decisions and why (for the methods and discussion sections)
+
+The project ran under a written protocol, fixed before the main analyses (`docs/protocol.md`): every rule was
+written before the results it governs, test sets were never used for choices, and every later change is in a
+dated deviations log. This is a selling point; say so in the paper.
+
+| Decision | Reason |
+|---|---|
+| Flexible spline profile instead of a fixed family | fixed families decide cusp vs core by assumption, the main point of the paper |
+| Slope at 0.5 kpc as the headline | inside most well-sampled curves, a standard radius in cusp-core work; claims elsewhere are not made |
+| M/L, distance and inclination inferred jointly | they are degenerate with the inner halo; fixing them makes fits overconfident (shown in sec. 6.4) |
+| Training on simulations only, SPARC for testing only | no circularity, SPARC has no ground truth |
+| Set transformer encoder | rotation curves have any number of irregularly spaced points |
+| Flow matching head (deviation from the proposal's NSF) | chosen by the pre-registered rule on val; still a normalizing flow, so the promised joint posterior is delivered; NSF kept in the tables |
+| Clean model, not the augmented one | pre-registered AUC rule; augmenting with our own toy systematics would also be circular as a "fix" |
+| 3-seed ensemble | decided before selection; known to improve calibration at no training cost |
+| MCMC baselines with the true nuisance priors | the most favourable setting for them, so the comparison cannot be called unfair |
+| Batched sampler instead of plain emcee | about 12x faster with the same answers, validated by calibration and agreement checks |
+| Halo amplitude parametrization in the MCMC | removes a strong degeneracy, an exact change of variables |
+| GP physical condition | a density cannot rise outward (isotropic or radially biased orbits); every other method has it built in |
+| GP centre pseudo-observation tried and **not** used | it barely changed the slope (2.15 to 2.08) in a test; the GP's weakness without inner data is reported instead |
+| Literature comparisons only with 2025+ peer-reviewed work | instructor's requirement; Li et al. 2020 catalog comparison dropped, Hayashi et al. 2026 used |
+| Exact-posterior check with a conditional prior | in the simulator the halo prior depends on the baryons, errors and radii, so an unconditional prior would test the wrong posterior |
+| No retraining after seeing test results | would be tuning on the test set |
+
+Deviations log (protocol sec. 15), each dated with its reason: MCMC amplitude parametrization; batched
+sampler; bulge M/L always present; flow matching instead of NSF; GP physical condition; Li et al. comparison
+dropped; exact-check design corrected.
+
+---
+
+## 6. Results
+
+Files: tables in `outputs/tables/`, model metrics in `outputs/runs/<run>/metrics.json`, the ensemble in
+`outputs/runs/ensemble_fm/`, SPARC in `outputs/sparc/`. All intervals are bootstrap 95%.
+
+### 6.1 Calibration of the final model (ensemble, 2000 galaxies per split; outputs/runs/ensemble_fm/metrics.json)
+
+| Split | Slope coverage 68 / 95 | RMSE | AUC | Confidently wrong | SBC worst KS | TARP |
+|---|---|---|---|---|---|---|
+| test | **0.694 / 0.952** | 0.298 | 0.935 | 0.0% | 0.043 | 0.010 |
+| test_dc14 (held-out family) | 0.671 / 0.958 | 0.290 | 0.950 | 0.0% | 0.367 (knots) | 0.054 |
+| test_exact | 0.705 / 0.973 | 0.293 | 0.944 | 0.0% | 0.086 | 0.014 |
+| test_inner_bias | 0.634 / 0.914 | 0.320 | 0.928 | 0.0% | 0.126 | 0.006 |
+| test_noncircular | 0.574 / 0.855 | 0.381 | 0.873 | 1.0% | 0.082 | 0.016 |
+
+Pre-registered targets (protocol sec. 14): met on test (coverage, RMSE below every baseline, AUC above gNFW,
+accuracy 86.5%, confidently wrong 0%, TARP); SBC missed narrowly (0.043 vs 0.041 Bonferroni limit, at 2 kpc);
+coverage missed on the two systematics splits (the known weakness).
+
+### 6.2 Network vs baselines (first 500 galaxies; main_comparison.csv, paired.csv)
+
+Test split:
+
+| Method | Coverage 68 / 95 | RMSE | AUC | Confidently wrong |
+|---|---|---|---|---|
+| **Network (ensemble)** | **0.700 / 0.954** | **0.298** | **0.933** | **0.0%** |
+| MCMC gNFW | 0.552 / 0.772 | 0.432 | 0.902 | 1.4% |
+| GP | 0.528 / 0.896 | 1.420 | 0.702 | 2.1% |
+| MCMC Burkert | 0.290 / 0.458 | 0.774 | 0.747 | 27.3% |
+| MCMC NFW | 0.230 / 0.372 | 0.504 | 0.500 | 24.7% |
+| Laplace gNFW | 0.364 / 0.582 | 0.736 | 0.883 | 5.1% |
+| Laplace Burkert | 0.198 / 0.330 | 0.748 | 0.744 | 29.8% |
+| Laplace NFW | 0.180 / 0.288 | 0.538 | 0.500 | 24.7% |
+
+Paired differences, network minus MCMC gNFW on test: coverage 68 +0.148 [+0.083, +0.195], coverage 95 +0.182
+[+0.146, +0.217], RMSE -0.134 [-0.166, -0.104], AUC +0.032 [+0.011, +0.059]; all significant.
+The network is significantly better than every baseline in coverage and RMSE on test, test_exact,
+test_inner_bias and test_noncircular. **On test_dc14 against gNFW**, 95% coverage and RMSE are significantly
+better but 68% coverage (-0.022 [-0.070, +0.028]) and AUC are tied: DC14 halos resemble the gNFW shape, so
+gNFW is nearly well specified there. This supports the paper's argument that fits fail through shape mismatch.
+NFW's AUC is exactly 0.5 because an NFW fit gives a cusp-like slope at 0.5 kpc for every galaxy.
+
+### 6.3 Prior-shift robustness (ensemble, 2000 galaxies each)
+
+| Shift (never used for any choice) | Slope coverage 68 / 95 | RMSE |
+|---|---|---|
+| M/L prior mean +0.15 dex | 0.684 / 0.951 | 0.308 |
+| halo mass +0.3 dex | 0.698 / 0.954 | 0.288 |
+| quoted errors wrong by 0.1 dex | 0.687 / 0.951 | 0.304 |
+| only cored families | 0.673 / 0.956 | 0.350 |
+| only cuspy families | 0.794 / 0.986 (too cautious, never overconfident) | 0.200 |
+
+### 6.4 Overconfidence decomposition (test, 500 galaxies; overconfidence.csv)
+
+Slope coverage at 68% (target 0.68):
+
+| Step | NFW | Burkert | gNFW |
+|---|---|---|---|
+| 1 Laplace, nuisances fixed | 0.18 | 0.20 | 0.36 |
+| 2 MCMC, distance and inclination fixed | 0.17 | 0.21 | 0.50 |
+| 3 MCMC, all marginalized | 0.23 | 0.29 | 0.55 |
+| extra: MCMC, M/L fixed | 0.19 | 0.24 | 0.50 |
+
+GP 0.53, network 0.70. Reading: for NFW and Burkert the assumed shape is almost the whole problem (they are
+confidently wrong for 25 to 30% of galaxies at every step). For gNFW the Laplace approximation costs most
+(+0.13), the fixed distance and inclination +0.05, the remaining shape mismatch +0.15. Fixing M/L always
+increases overconfidence (by 0.04 to 0.06).
+
+### 6.5 Gaussian process by inner data (test, 500 galaxies; gp_inner_split.csv)
+
+| | GP | Network |
+|---|---|---|
+| point inside 0.5 kpc | 0.64 / 0.93 | 0.71 / 0.96 |
+| no point inside 0.5 kpc | 0.41 / 0.85 | 0.69 / 0.95 |
+
+A non-parametric method cannot extrapolate inward; the network stays calibrated by widening its posterior.
+
+### 6.6 Data sufficiency (test, ensemble; data_sufficiency*.csv, outputs/figures/data_sufficiency.png)
+
+- 46% of test galaxies are constrained (S >= 0.75).
+- By (innermost radius / 0.5 kpc, baryon fraction at the innermost point): 92% constrained with data inside
+  0.5 kpc and a dark-matter-dominated centre, 10 to 17% when the first point is beyond about 1.2 kpc;
+  baryon-dominated centres roughly halve the fraction (M/L degeneracy).
+- 1D: points inside 1 kpc: none 16%, 6 or more 71%. Median relative error: smallest quartile 61%, largest 27%.
+- Coverage stays 0.66 to 0.77 in almost every cell: where the data are weak the network says so.
+- **SPARC on the map:** it predicts 52 of the 134 unflagged SPARC galaxies to be constrained; the network
+  constrains 53.
+
+### 6.7 SPARC (sparc_calls.csv, sparc_summary.json, sparc_hayashi.csv, sparc_population.csv)
+
+- **Flags:** 7 galaxies by inclination (below 25 deg), 34 by the posterior predictive check (19%, against 4%
+  on simulated galaxies: real curves contain features the simulator does not make).
+- **Calls, 119 unflagged science galaxies:**
+
+| Method | Core | Cusp | Undecided |
+|---|---|---|---|
+| Network (ensemble) | 11 | 0 | 108 |
+| Sensitivity model (trained with systematics) | 0 | 0 | 119 |
+| Network with M/L fixed | 17 | 2 | 100 |
+| MCMC NFW | 0 | 119 | 0 |
+| MCMC Burkert | 92 | 0 | 27 |
+| MCMC gNFW | 9 | 8 | 102 |
+| GP | 0 | 10 | 109 |
+
+- The network never contradicts gNFW or Burkert (0 opposite calls), contradicts the GP 3 times and NFW 11 times
+  (NFW calls everything a cusp by construction).
+- **None of the 11 core calls survives the sensitivity model**: all depend on the circular-orbit assumption.
+- Fixing M/L makes the network more decisive (17 core, 2 cusp), the same spurious confidence seen on
+  simulations.
+- **Hayashi et al. 2026 (115 shared galaxies), their median profile's slope at 0.5 kpc:** 0 opposite calls in
+  every subset. Their value lies inside our 95% interval for 84% of all shared galaxies, 95% of the 81
+  unflagged ones and **all 33 unflagged constrained ones** (our gNFW fit: 77%, 85%, 76%). Their disk M/L lies
+  inside our 95% interval for 95 to 96%. Caveats: they publish medians, not posteriors, use M/L 0.1 dex
+  priors and a different profile family; this is agreement, not accuracy.
+- **Williams et al. 2025 selection (80 unflagged galaxies):** we call 14% core (92% of the 12 decided);
+  they report 58% cored with no undecided class. Same direction; most of these galaxies are undecidable with
+  calibrated uncertainty.
+- **P(core) against stellar mass** (47 constrained unflagged science galaxies, terciles of log M* = 6.8 to 8.3,
+  8.4 to 9.2, 9.3 to 10.4): 0.63 [0.44, 0.80], 0.57 [0.41, 0.72], 0.85 [0.74, 0.93]. Higher in the most massive
+  third, consistent with Hayashi et al.'s cusp-to-core transition at higher SPARC masses; suggestive only.
+  Stellar mass = posterior median disk M/L x total 3.6 micron luminosity (bulge light at disk M/L).
+
+### 6.8 Weakness under systematics (protocol sec. 4.1, seed 0 on val)
+
+- Reliable up to a non-circular strength of 0.025 (rms non-circular velocity 2.5% of the maximum velocity);
+  coverage falls from 0.662 / 0.950 in the weakest quartile to 0.374 / 0.706 in the strongest.
+- The posterior predictive flag (p < 0.01) flags 4% of clean galaxies but does **not** catch the failure:
+  unflagged galaxies under non-circular motions still have 0.577 / 0.884 coverage.
+- Ensemble version (4.1c): PENDING (`outputs/weakness/ensemble`).
+
+### 6.9 M/L fixed vs free (protocol sec. 7)
+
+- Network trained with M/L fixed at 0.5 / 0.7, on matching data (test_fixed_ml): slope coverage 0.676 / 0.940,
+  RMSE 0.279, AUC 0.947 (ensemble with M/L free on standard test: 0.694 / 0.952, RMSE 0.298, AUC 0.935).
+  Knowing M/L helps only a little.
+- Wrongly fixing M/L when it varies: coverage falls (seed-level check 0.666 / 0.934 vs 0.697 / 0.956); the
+  paired version on the same galaxies with intervals: PENDING (`outputs/runs/fixed_ml_eval`).
+- Baselines: fixing M/L lowers coverage for every profile (sec. 6.4). SPARC: more decisive calls (sec. 6.7).
+
+### 6.10 Exact-posterior check (protocol sec. 13): PENDING
+
+Question: is the network's posterior the true Bayesian posterior of the simulator (so its advantage is
+correct inference, not only its prior)? Reference posterior on 200 test galaxies = q(theta | data without
+v_obs) x exact Gaussian likelihood of v_obs, sampled twice from different starts. Pre-registered outcome
+rule: median KS distance network vs reference below 0.1 and PSIS k below 0.7 for at least 80% of accepted
+galaxies. Results will be in `outputs/exact_check/summary.json`.
+
+### 6.11 Bayes factors (protocol sec. 5.3)
+
+NFW vs Burkert on 50 test galaxies: 26 to 30% undecided (|ln B| < 1), 84 to 87% of decided calls correct,
+9 to 12% of labeled galaxies called wrongly; 6% change call between repeated runs.
+
+---
+
+## 7. Limitations (protocol sec. 16; state them plainly)
+
+- Newtonian gravity with dark matter; modified gravity not tested.
+- Spherical halos and circular orbits in the simulator. Non-circular motions are the weakest case, the
+  predictive flag does not catch them, and all SPARC core calls depend on this assumption. Non-equilibrium gas
+  motions are strongest in the inner few kpc (Dado et al. 2026, MNRAS), exactly where the slope is measured.
+- No pressure-support (asymmetric drift) correction, shared with most SPARC analyses.
+- The prior shapes the slope where data are weak; quantified by the data-sufficiency map and the prior-shift
+  sets, not removed.
+- Claims are for the slope at 0.5 kpc; for an unseen family the full profile is miscalibrated.
+- Real data limited to SPARC: no other public sample has per-radius baryon curves with distance and
+  inclination errors.
+- The GP baseline is one design (zero-mean squared exponential in ln r).
+- Baselines use flat halo priors (as published fits do) while the network learns the simulator's halo prior;
+  the prior-shift sets and the exact-posterior check address this.
+- Two baseline calibration near-misses (Burkert amplitude, gNFW convergence 94.8%), reported as is.
+- FIRE-2 hydrodynamical test not run (needs a new dependency); a possible future test with known truth.
+
+---
+
+## 8. Literature (rule: related work from 2025+ peer-reviewed papers; older only for data and tools)
+
+Verified published:
+- **Hayashi, Kaneda, Mori, Shinozaki 2026, PASJ 78, 745 to 763, doi 10.1093/pasj/psag016** (arXiv 2507.22155):
+  Bayesian SPARC fits with a free inner slope (generalized Hernquist profile), 115 galaxies, cusp-to-core
+  transition across mass. Our external comparison.
+- **Williams, Hjorth, Skillman 2025, JCAP 08, 052, doi 10.1088/1475-7516/2025/08/052**: DARKexp fits to 96
+  SPARC galaxies, 56 cored. Population comparison.
+- **Dado, Oman et al. 2026, MNRAS 547, doi 10.1093/mnras/stag356** (arXiv 2512.11033): non-equilibrium gas
+  motions mimic cores in the inner few kpc. Supports our non-circular limitation.
+
+Data and tools (cite as such): SPARC (Lelli, McGaugh, Schombert 2016); emcee (Foreman-Mackey et al. 2013);
+dynesty; flow matching (Lipman et al.), neural spline flows (Durkan et al.), set transformer (Lee et al. 2019);
+SBC (Talts et al.), TARP (Lemos et al.), PSIS (Vehtari et al.); Moster et al. and Dutton and Maccio relations.
+
+Not used, with reason (write this in the related-work section if asked): Shinozaki et al. 2026 (arXiv
+2601.13868) and Da Silva 2026 (arXiv 2610.05871) are preprints; Li et al. 2020 and Khelashvili et al. 2023 are
+before 2025. JFlow (Lim et al. 2025, arXiv 2505.00763) had no journal version when checked; cite only as a
+preprint if at all.
+
+To do in the literature pass: 2025+ simulation-based-inference calibration papers, 2025 to 2026 cusp-core
+papers, and the publication status of Dave and Goswami 2024 and GraphNPE.
+
+Positioning: the first amortized, calibration-tested joint posterior over a flexible inner profile for disk
+rotation curves with baryons and nuisances, with the overconfidence of standard fits decomposed and a map of
+where the data can decide. Say that the area is niche (few neural-posterior papers on disk rotation curves).
+
+---
+
+## 9. Reproducibility facts (for the methods or an appendix)
+
+- Code: github.com/ushbafatima/dl-project (branch feature/mcmc-baselines until merged).
+- Data are regenerated deterministically from configs (`configs/data/small.json`, `full.json`); fingerprints
+  (sha256 of theta[:200], first 16 hex): val 5185bc2d847a5a23, test 36894243933838ce, test_dc14
+  5c91a35bb715e8e3, test_exact c23cc76ea630d0b1, test_inner_bias 110f51b4a1f7cb4d, test_noncircular
+  466d9c62092a30f1. Every remote job printed its fingerprint and matched.
+- Final checkpoints (sha256 first 16): seed 0 e70b8eeea058c390, seed 1 c59529f8c5a5fe0c, seed 2
+  c660c1b6798363b8, sensitivity model 70fcf753d1482e0a, fixed M/L 14751dcdc9981bd5.
+- Compute: training on Kaggle and Colab GPUs (about 2 h per 500k model), baselines on Kaggle CPUs.
+- 75 automated tests (`pytest`), including checks that the MCMC likelihood and the simulator agree.
+
+## 10. Figures and tables to make (status)
+
+| Figure or table | Source | Status |
+|---|---|---|
+| Data-sufficiency map | outputs/figures/data_sufficiency.png | done (palette) |
+| Main comparison table | outputs/tables/main_comparison.csv, paired.csv | table done, figure to make |
+| Overconfidence decomposition | outputs/tables/overconfidence.csv | table done, figure to make |
+| Calibration curves, SBC, TARP of the ensemble | outputs/runs/ensemble_fm/figures | done (old colours), restyle |
+| Prior shift | outputs/runs/ensemble_fm/metrics.json | figure to make |
+| SPARC calls per method | outputs/tables/sparc_calls.csv | figure to make |
+| Hayashi comparison scatter | outputs/tables/sparc_hayashi.csv | figure to make |
+| P(core) vs stellar mass | outputs/tables/sparc_population.csv | figure to make |
+| Exact check | outputs/exact_check | PENDING |
+
+Colours: the project palette, light mode for the paper (#3F2548 deep purple, #35369C indigo, #7C679E
+lavender, #24201A ink; cream #C8C793 for fills), dark mode for slides.
