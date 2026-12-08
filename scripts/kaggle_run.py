@@ -115,6 +115,13 @@ TASKS = {
         "python -W ignore scripts/eval_ensemble.py --runs outputs/val_eval/transformer_flow_matching_full_fixed_ml "
         "--splits test_fixed_ml test --n-per-run 1000 --out outputs/runs/fixed_ml_eval",
     ]},
+    # fire-2 external test (protocol 9): download and measure the dwarfs, then the ensemble on their mock curves
+    "fire": {"data": "small", "splits": ["train"], "checkpoints": ENSEMBLE, "commands": [
+        "pip install -q h5py",
+        "python scripts/fire_profiles.py --out outputs/fire --work /tmp/fire",
+        f"python -W ignore scripts/fire_check.py --runs {' '.join('outputs/val_eval/' + r for r in ENSEMBLE)} "
+        "--profiles outputs/fire --out outputs/fire",
+    ]},
     # exact-posterior check (protocol 13): train q with v_obs hidden, test it, then reference mcmc and comparison
     "exact_check": {"data": "full", "gpu": True, "checkpoints": ENSEMBLE, "splits": ["train", "val"], "commands": [
         "python scripts/generate_data.py --config configs/data/small.json --out data/sims/small --splits test",

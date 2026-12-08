@@ -401,6 +401,41 @@ with known truth.
 - Limitations stated with the result: spherical baryon curves instead of thin-disk ones, no real gas
   kinematics, few galaxies.
 
+**Exact definitions (written 2026-12-09, after the user approved h5py, before any FIRE-2 file was downloaded).**
+- Data: the public FIRE-2 core release, z = 0 snapshot (600), plain HTTPS from
+  users.flatironinstitute.org/~mgrudic/fire2_public_release/core/ (checked: m11i 0.95 GB, m11e 2.1 GB,
+  m11h 2.9 GB, m11d 3.0 GB, m11b 3.3 GB single files; m10q and m11q split into chunks). Units from the release
+  paper: coordinates comoving kpc/h, masses 1e10 Msun/h, h per simulation from the header (HubbleParam).
+- Candidates: m10q, m11b, m11d, m11e, m11h, m11i, m11q. m09 and m10v are excluded before download (stellar
+  mass far below the training range, as stated above). The rule below decides the rest from the particles.
+- Centre: iterative shrinking spheres on star particles, as the release paper recommends (start from all stars,
+  shrink the radius by half each step down to 0.05 kpc, keep at least 100 stars). The same on dark matter gives
+  the dark-matter centre; the offset is reported.
+- Selection, from the particles: stellar mass within 20 kpc inside the training range, 5e6 to 2.5e11 Msun
+  (luminosity 1e7 to 5e11 Lsun at M/L 0.5), and Power et al. (2003) radius below 0.5 kpc. Power radius: the
+  smallest radius where (sqrt(200) / 8) N(<r) / ln N(<r) (rho_mean(<r) / rho_crit)^(-1/2) >= 1, with N the
+  high-resolution dark matter particle count and rho_mean the mean enclosed density of all matter
+  (conservative), rho_crit = 277.5 h^2 Msun / kpc^3. Low-resolution dark matter within 20 kpc is reported.
+- Truth: gamma(0.5 kpc) as the slope of a weighted least-squares fit of ln rho against ln r over 8 logarithmic
+  shells of high-resolution dark matter between 0.35 and 0.7 kpc around the stellar centre, Poisson weights;
+  error from 200 bootstrap resamples of the particles. The same fit around the dark-matter centre is reported;
+  if the two differ by more than the bootstrap error, the galaxy's truth is called uncertain and that is stated.
+- Mock curves: circular velocities v^2 = G M(<r) / r from spherical enclosed masses of dark matter (high- and
+  low-resolution), stars and **all** gas, so the decomposition is exact and the test isolates the dark matter
+  inference (an observer sees only HI; that is a stated limitation). The gas input curve is the same all-gas
+  curve; stars enter as a disk curve at M/L = 1 using a true M/L drawn from the simulator's prior per
+  realization; no bulge. Disk scale length = 3D stellar half-mass radius / 1.678. Then exactly the simulator's
+  observation model (nuisances, radii, errors, noise; no systematics), 100 realizations per galaxy, seed 0.
+  The mock builder is checked by a test: fed a simulated galaxy's own halo and baryons with its own nuisances, it
+  must reproduce the simulator's forward model to round-off.
+- Inference: the final ensemble (3 seeds, 334 draws each). Per galaxy reported: the truth with its error, the
+  fraction of realizations whose 68 / 95% interval contains the truth, median P(core) and P(cusp), the calls,
+  the SPARC out-of-distribution flags of the mocks, and quick Laplace NFW and Burkert fits on the same mocks.
+  For galaxies with a dark-matter-only twin: the twin's slope at 0.5 kpc with the same estimator (did feedback
+  flatten the centre?).
+- Claims are per galaxy ("in k of N galaxies"), no pooled statistics. Cut-off: if results are not in by the end
+  of 2026-12-10, FIRE-2 becomes a stated limitation (section 16).
+
 ## 10. Data-sufficiency map
 
 Contraction of gamma(0.5 kpc): S = 1 - var_posterior / var_prior, with var_prior from the training prior
@@ -479,7 +514,7 @@ which are stronger. Targets that are missed are reported as missed, with a reaso
 
 Compute (fixed before the test runs, recorded 2026-12-08): N = 500 galaxies per test split for every baseline,
 60000 steps per MCMC chain, 1000 posterior draws per galaxy for every method, 50 galaxies x 3 repeats for
-dynesty, all 175 SPARC galaxies once per method. FIRE-2 (section 9) waits on the h5py decision.
+dynesty, all 175 SPARC galaxies once per method. FIRE-2 (section 9): h5py approved 2026-12-09.
 "SBC and TARP clean" is read as: every SBC KS distance below the Bonferroni 5% critical value for the
 number of quantities tested, and TARP area below 0.02. Scored on the ensemble (section 12).
 
