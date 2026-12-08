@@ -96,7 +96,7 @@ def main() -> None:
     table = galaxy_table(galaxies, data, slopes, p, flags, var_prior)
     args.out.mkdir(parents=True, exist_ok=True)
     table.to_csv(args.out / "galaxies.csv", index=False)
-    np.savez_compressed(args.out / "samples.npz", names=table["name"].to_numpy(), samples=samples.astype(np.float32),
+    np.savez_compressed(args.out / "samples.npz", names=table["name"].to_numpy(dtype=str), samples=samples.astype(np.float32),
                         theta_names=np.array(THETA_NAMES))
     summary = {"runs": [str(r) for r in args.runs], "n_samples_per_run": args.n_samples, "var_prior_gamma": var_prior,
                "rules": {"call_prob": CALL_PROB, "constrained_s": CONSTRAINED_S, "ppc_flag_p": PPC_FLAG_P,
