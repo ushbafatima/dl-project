@@ -434,11 +434,36 @@ seed mean and standard deviation, so the effect of pooling is visible.
 Promoted on 2026-12-08 from "done last, cut first" to a priority, before it was run: it is the direct test
 of whether the network's advantage over the baselines is correct inference or only its prior.
 
-On the first 200 test galaxies, the NPE posterior is compared with a reference posterior from MCMC on the
-same spline model. The simulator prior has no closed form, so its density comes from an unconditional flow
-trained on train theta, checked with a classifier two-sample test against held-out prior draws.
-The reference is accepted for a galaxy only if emcee and dynesty agree (KS distance on gamma(0.5 kpc) below 0.1).
-Galaxies where they disagree are counted and reported as multimodal.
+Design corrected on 2026-12-08, before any of it was run (section 15). The first version used an
+unconditional prior over theta, but in the simulator theta is not independent of the rest of the galaxy:
+the halo prior depends on stellar mass and disk size, the quoted errors are set from the true curve, and the
+radii and catalog baryon curves scale with the distance factor. The network learns p(theta | all inputs), so
+the reference must be the same posterior.
+- Reference posterior, on the first 200 galaxies of the clean test split:
+  log p(theta | data) = log q(theta | data without v_obs) + log N(v_obs; model_curve(theta), e_v_obs) + const.
+  This is Bayes' rule for the simulator: v_obs is drawn last, the noiseless curve plus Gaussian noise with the
+  quoted errors, so given theta and the rest it carries only this likelihood, which is exact. (The simulator
+  also drops galaxies with any v_obs above 450 km/s; among the 200 galaxies the fastest point is 409 km/s,
+  over 10 errors below the cut, so the truncation of the likelihood is negligible.) The likelihood runs on the
+  GPU through a torch port of the forward model, equal to the numpy version to round-off (tests/test_exact.py).
+- q: the selected encoder with a neural spline flow head (exact, fast log density), trained like the selected
+  model (500k, 60 epochs, seed 0) with v_obs hidden: its token column is zero and the velocity scale comes
+  from the baryon curves (configs/experiments/prior_no_vobs_nsf.json).
+- Check of q (classifier two-sample test): on 20000 val galaxies, a classifier sees theta with q's summary of
+  the galaxy and simple catalog features computed without q (point count, first and last radius, largest disk,
+  gas and bulge velocities, median error, inclination and distance errors), for true theta against a draw from
+  q. q is accepted if held-out accuracy is at most 0.55.
+- Sampling: the batched ensemble sampler of 5.2 with 64 walkers, two independent runs per galaxy, one started
+  at a draw from q (far from the posterior), one at the network's posterior median. A galaxy's reference is
+  accepted only if the two runs agree: KS distance on gamma(0.5 kpc) below 0.1. Others are counted and reported
+  as multimodal or unconverged, not dropped silently.
+- Comparison on accepted galaxies: KS distance between the network ensemble and the reference on
+  gamma(0.5 kpc) (median and 90th percentile over galaxies), 68 / 95% coverage of the true slope by each, and
+  the Pareto k of importance weights reference / network on the network's own draws (PSIS): k below 0.7 means
+  the network posterior covers the reference; the fraction of galaxies above 0.7 is reported.
+- Outcome rule: the network's advantage over the baselines is attributed to correct inference, not only its
+  prior, if the median KS distance is below 0.1 and at least 80% of accepted galaxies have k below 0.7.
+  Otherwise the gap is reported as it is.
 
 ## 14. Targets and compute
 
@@ -468,6 +493,7 @@ number of quantities tested, and TARP area below 0.02. Scored on the ensemble (s
 | 2026-12-07 | final model is a continuous normalizing flow trained by flow matching, not the discrete normalizing flow (NSF) named in the proposal | the selection rule of section 4, written before the results, picked it on val: best RMSE and AUC within the coverage window. it is still a normalizing flow (continuous time) over the same 13-D theta, so the promised joint posterior is delivered; the NSF models stay in every table as the comparison |
 | 2026-12-07 | GP (5.4) also requires gamma(0.5 kpc) >= 0, and rejects unphysical draws as whole joint draws instead of redrawing the curve | physics: for a spherical halo with isotropic or radially biased orbits the density cannot rise outward (Eddington; An & Evans 2006 at the centre), and every other method already has gamma >= 0 through its profile family, so without it the GP alone could return impossible slopes. statistics: redrawing only the curve kept hyperparameters at full weight that mostly give unphysical curves, a biased posterior. decided after a 32-galaxy val sanity run (slopes from -2.6 to 6.5), before any GP result on test |
 | 2026-12-08 | no comparison with the Li et al. 2020 halo catalog; Hayashi et al. 2026 is the external comparison, and the SPARC baselines use the network's priors only | the instructor asks for 2025+ peer-reviewed literature. Li et al. 2020 is released only as raw chains; its role as a check of our MCMC code is already covered by the 500-mock calibration and the agreement with emcee and dynesty (5.2). "agrees with formula fits" (proposal) is our own NFW, Burkert and gNFW fits on SPARC. decided before any SPARC fit was run |
+| 2026-12-08 | exact-posterior check (13): conditional prior q(theta | data without v_obs) instead of an unconditional prior; two emcee runs from different starts instead of emcee against dynesty; PSIS k added | the simulator's theta depends on baryons, errors and radii, so an unconditional prior gives a different posterior from the one the network learns; a neural prior inside 13-D nested sampling would take days; PSIS is the standard check that one posterior covers another. decided before any part was run |
 
 ## 16. Limitations and out of scope (stated in the paper)
 

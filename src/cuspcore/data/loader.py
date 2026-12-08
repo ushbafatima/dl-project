@@ -10,7 +10,7 @@ from __future__ import annotations
 import numpy as np
 import torch
 
-from .features import galaxy_context, point_tokens, velocity_scale
+from .features import galaxy_context, input_scale, point_tokens
 from .normalize import Normalizer
 
 CURVE_KEYS = ("radius", "v_obs", "e_v_obs", "v_model", "v_gas", "v_disk", "v_bulge")
@@ -52,9 +52,9 @@ class CurveLoader:
 def prepare(b: dict[str, torch.Tensor], norm: Normalizer) -> dict[str, torch.Tensor]:
     """add network inputs to a raw batch: tokens, mask, standardized context and theta."""
     mask = b["radius"] > 0
-    scale = velocity_scale(b["v_obs"], mask)
+    scale = input_scale(b, mask, norm.inputs)
     b["mask"] = mask
-    b["tokens"] = point_tokens(b, mask, scale)
+    b["tokens"] = point_tokens(b, mask, scale, norm.inputs)
     b["context_std"] = norm.context(galaxy_context(b, mask, scale))
     if "theta" in b:
         b["theta_std"] = norm.theta(b["theta"])

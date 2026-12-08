@@ -106,6 +106,14 @@ TASKS = {
         "python -W ignore scripts/sparc_network.py --runs outputs/val_eval/transformer_flow_matching_full_fixed_ml "
         "--out outputs/sparc/network_fixed_ml",
     ]},
+    # exact-posterior check (protocol 13): train q with v_obs hidden, test it, then reference mcmc and comparison
+    "exact_check": {"data": "full", "gpu": True, "checkpoints": ENSEMBLE, "splits": ["train", "val"], "commands": [
+        "python scripts/generate_data.py --config configs/data/small.json --out data/sims/small --splits test",
+        "python scripts/train.py --config configs/experiments/prior_no_vobs_nsf.json --data-dir data/sims/full "
+        "--out outputs/runs/prior_no_vobs_nsf --resume --set max_minutes=300",
+        f"python -W ignore scripts/exact_check.py --q outputs/runs/prior_no_vobs_nsf "
+        f"--runs {' '.join('outputs/val_eval/' + r for r in ENSEMBLE)} --val-dir data/sims/full --chunk 100",
+    ]},
     # model selection on val, all candidates in one environment. runs live in outputs/val_eval, apart from local runs
     "eval_val": {"data": "small", "splits": VAL_SPLITS, "gpu": True, "checkpoints": CANDIDATES, "commands": [
         f"python -W ignore scripts/evaluate.py --run outputs/val_eval/{r} --data-dir data/sims/small --splits {s}"

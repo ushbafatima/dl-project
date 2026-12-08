@@ -10,6 +10,7 @@ class Normalizer:
         t = lambda key: torch.tensor(stats[key], dtype=torch.float32, device=device)
         self.theta_mean, self.theta_std = t("theta_mean"), t("theta_std")
         self.context_mean, self.context_std = t("context_mean"), t("context_std")
+        self.inputs = stats.get("inputs", "all")  # which observables the network may see
 
     def theta(self, theta: torch.Tensor) -> torch.Tensor:
         return (theta - self.theta_mean) / self.theta_std

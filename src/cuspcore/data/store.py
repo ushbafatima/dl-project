@@ -28,11 +28,11 @@ def load_split(data_dir: Path, split: str, max_items: int | None = None) -> dict
     return {k: np.concatenate([p[k] for p in parts])[:max_items] for k in ARRAY_KEYS}
 
 
-def fit_stats(train: dict[str, np.ndarray]) -> dict:
+def fit_stats(train: dict[str, np.ndarray], inputs: str = "all") -> dict:
     """mean and std of theta and of the galaxy-level context features."""
-    ctx = context_numpy(train)
+    ctx = context_numpy(train, inputs)
     return {
-        "theta_names": list(THETA_NAMES),
+        "theta_names": list(THETA_NAMES), "inputs": inputs,
         "theta_mean": train["theta"].mean(0).tolist(), "theta_std": train["theta"].std(0).tolist(),
         "context_mean": ctx.mean(0).tolist(), "context_std": np.maximum(ctx.std(0), 1e-6).tolist(),
     }

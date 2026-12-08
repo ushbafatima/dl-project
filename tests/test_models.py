@@ -120,3 +120,16 @@ def test_existing_checkpoints_still_load():
         pytest.skip("trained checkpoint not present")
     model = load_model(path)
     assert len(model.free) == len(THETA_NAMES)
+
+
+def test_no_v_obs_mode_hides_the_observed_velocities():
+    data = simulate(64, np.random.default_rng(0))
+    stats = fit_stats(data, "no_v_obs")
+    other = {k: v.copy() for k, v in data.items()}
+    other["v_obs"] = other["v_obs"] * 1.7 + 3.0 * (other["radius"] > 0)  # very different observed curves
+    seen = [next(iter(CurveLoader(d, Normalizer(stats), 64, shuffle=False))) for d in (data, other)]
+    for key in ("tokens", "context_std", "mask"):
+        assert torch.equal(seen[0][key], seen[1][key])
+    full = Normalizer(fit_stats(data, "all"))
+    a, b = (next(iter(CurveLoader(d, full, 64, shuffle=False))) for d in (data, other))
+    assert not torch.equal(a["tokens"], b["tokens"])  # the default mode does see them
