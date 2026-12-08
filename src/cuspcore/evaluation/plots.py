@@ -22,6 +22,15 @@ FAMILY_LABELS = {
 COMPONENT_COLORS = {"halo": PALETTE[0], "disk": PALETTE[1], "gas": PALETTE[2], "bulge": PALETTE[3], "total": INK}
 
 
+SPACE = {"ink": "#24201A", "purple": "#3F2548", "indigo": "#35369C", "lavender": "#7C679E", "cream": "#C8C793"}
+
+
+def space_cmap():
+    """sequential map in the project palette, light (cream) to dark (deep purple), for paper heatmaps."""
+    from matplotlib.colors import LinearSegmentedColormap
+    return LinearSegmentedColormap.from_list("space", ["#F4F3E6", SPACE["cream"], SPACE["lavender"], SPACE["indigo"], SPACE["purple"]])
+
+
 def apply_style() -> None:
     plt.rcParams.update({
         "figure.dpi": 110, "savefig.dpi": 160, "savefig.bbox": "tight",
