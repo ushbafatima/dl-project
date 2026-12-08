@@ -34,6 +34,7 @@ CANDIDATES = ["transformer_flow_matching_full", "transformer_nsf_full", "deepset
 SHIFT_SPLITS = ["test_shift_ml", "test_shift_mass", "test_shift_errors", "test_shift_cores", "test_shift_cusps"]
 ENSEMBLE = ["transformer_flow_matching_full", "transformer_flow_matching_full_seed1", "transformer_flow_matching_full_seed2"]
 CHECKPOINT_DATASET = "cuspcore-checkpoints"
+GPU_SHAPE = "NvidiaTeslaT4"
 CHECKPOINT_FILES = ("best.pt", "config.json")
 
 # cpu tasks: data config, splits to generate, commands run from the repo root. outputs/ is kept.
@@ -258,7 +259,10 @@ def main() -> None:
     if args.action == "upload":
         upload(user, TASKS[args.task]["checkpoints"])
     elif args.action == "push":
-        kaggle("kernels", "push", "-p", str(build(args, user, slug)))
+        gpu = not args.task or TASKS[args.task].get("gpu", False)
+        # a plain gpu request waited in a jammed batch queue for hours; asking for the t4 by name started at once
+        extra = ("--accelerator", GPU_SHAPE) if gpu else ()
+        kaggle("kernels", "push", "-p", str(build(args, user, slug)), *extra)
     elif args.action == "status":
         kaggle("kernels", "status", f"{user}/{slug}")
     else:
