@@ -10,3 +10,6 @@ __pycache__/
 /outputs/
 *.pt
 *.npz
+
+# the 3 trained models the demo app runs (about 10 MB)
+!app/models/**/*.pt
