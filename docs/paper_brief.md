@@ -315,7 +315,9 @@ A non-parametric method cannot extrapolate inward; the network stays calibrated 
 - **Hayashi et al. 2026 (115 shared galaxies), their median profile's slope at 0.5 kpc:** 0 opposite calls in
   every subset. Their value lies inside our 95% interval for 84% of all shared galaxies, 95% of the 81
   unflagged ones and **all 33 unflagged constrained ones** (our gNFW fit: 77%, 85%, 76%). Their disk M/L lies
-  inside our 95% interval for 95 to 96%. Caveats: they publish medians, not posteriors, use M/L 0.1 dex
+  inside our 95% interval for 95 to 96%. Where they find steep slopes (above about 1) our medians are lower,
+  pulled toward the prior with wide intervals that still contain their value: calibrated inference where
+  the data are weak (figure sparc_hayashi). Caveats: they publish medians, not posteriors, use M/L 0.1 dex
   priors and a different profile family; this is agreement, not accuracy.
 - **Williams et al. 2025 selection (80 unflagged galaxies):** we call 14% core (92% of the 12 decided);
   they report 58% cored with no undecided class. Same direction; most of these galaxies are undecidable with
@@ -418,19 +420,24 @@ where the data can decide. Say that the area is niche (few neural-posterior pape
 - Compute: training on Kaggle and Colab GPUs (about 2 h per 500k model), baselines on Kaggle CPUs.
 - 75 automated tests (`pytest`), including checks that the MCMC likelihood and the simulator agree.
 
-## 10. Figures and tables to make (status)
+## 10. Figures (scripts/paper_figures.py; light for the paper, dark for slides)
 
-| Figure or table | Source | Status |
+All in `outputs/figures/light/` (paper: STIX serif, white) and `outputs/figures/dark/` (slides and app: Space
+Grotesk, ink background, larger text). Regenerate with `python scripts/paper_figures.py --mode light|dark`.
+
+| File | Shows | Paper section |
 |---|---|---|
-| Data-sufficiency map | outputs/figures/data_sufficiency.png | done (palette) |
-| Main comparison table | outputs/tables/main_comparison.csv, paired.csv | table done, figure to make |
-| Overconfidence decomposition | outputs/tables/overconfidence.csv | table done, figure to make |
-| Calibration curves, SBC, TARP of the ensemble | outputs/runs/ensemble_fm/figures | done (old colours), restyle |
-| Prior shift | outputs/runs/ensemble_fm/metrics.json | figure to make |
-| SPARC calls per method | outputs/tables/sparc_calls.csv | figure to make |
-| Hayashi comparison scatter | outputs/tables/sparc_hayashi.csv | figure to make |
-| P(core) vs stellar mass | outputs/tables/sparc_population.csv | figure to make |
-| Exact check | outputs/exact_check | PENDING |
+| pipeline.png | the method in one picture | Fig. 1 |
+| comparison_test.png | network vs every baseline on test, coverage and RMSE with intervals | results, comparison |
+| overconfidence.png | overconfidence decomposition by step and profile | results, RQ2 |
+| robustness.png | coverage under prior shifts and systematics | results, robustness |
+| data_sufficiency.png | where the data can decide the slope, with SPARC counts | data sufficiency |
+| sparc_calls.png | core / cusp / undecided per method on SPARC | SPARC |
+| sparc_hayashi.png | our slopes against Hayashi et al. 2026 | SPARC |
+| sparc_pcore_mass.png | P(core) against stellar mass | SPARC population |
+| exact-check figure | network vs reference posterior | PENDING |
 
-Colours: the project palette, light mode for the paper (#3F2548 deep purple, #35369C indigo, #7C679E
-lavender, #24201A ink; cream #C8C793 for fills), dark mode for slides.
+Older per-run figures (calibration curves, SBC, TARP) are in `outputs/runs/ensemble_fm/figures` (old colours).
+
+Palette: deep purple #3F2548, indigo #35369C, lavender #7C679E, ink #24201A, cream #C8C793 (fills).
+Slide font: Space Grotesk (`assets/fonts`, open font licence); install it to use the same font in the slides.

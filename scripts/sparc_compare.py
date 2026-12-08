@@ -13,7 +13,8 @@
    fraction next to their 56 of 96, qualitative.
 5. p(core) against stellar mass on constrained, unflagged science galaxies. stellar mass = posterior median
    disk m/l times total 3.6 micron luminosity (bulge light at disk m/l, stated as an approximation).
-writes sparc_calls.csv, sparc_disagreements.csv, sparc_hayashi.csv, sparc_population.csv, sparc_summary.json.
+writes sparc_calls.csv, sparc_disagreements.csv, sparc_hayashi.csv, sparc_population.csv (and its
+per-galaxy rows), sparc_summary.json.
 """
 
 from __future__ import annotations
@@ -134,6 +135,7 @@ def main() -> None:
     t["p_core"] = [p_core[names.index(n)] for n in t["name"]]
     t["log10_mstar"] = [np.log10(10 ** np.median(net_ml[:, names.index(n)]) * l * 1e9) for n, l in zip(t["name"], t["l36"])]
     pop = t[t.science & ~t.flagged & t.constrained].copy()
+    pop[["name", "log10_mstar", "p_core", "call_network"]].to_csv(args.out / "sparc_population_galaxies.csv", index=False)
     edges = np.quantile(pop["log10_mstar"], [0, 1 / 3, 2 / 3, 1])
     pop["mass_bin"] = np.clip(np.searchsorted(edges, pop["log10_mstar"], side="right") - 1, 0, 2)
     popt = pop.groupby("mass_bin").agg(n=("p_core", "size"), log10_mstar_lo=("log10_mstar", "min"),
