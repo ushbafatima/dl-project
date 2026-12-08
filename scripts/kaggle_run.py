@@ -31,6 +31,8 @@ TEST_SPLITS = ["test", "test_dc14", "test_exact", "test_inner_bias", "test_nonci
 VAL_SPLITS = ["val", "val_inner_bias", "val_noncircular"]
 CANDIDATES = ["transformer_flow_matching_full", "transformer_nsf_full", "deepset_nsf_full",
               "transformer_nsf", "transformer_nsf_aug"]
+SHIFT_SPLITS = ["test_shift_ml", "test_shift_mass", "test_shift_errors", "test_shift_cores", "test_shift_cusps"]
+ENSEMBLE = ["transformer_flow_matching_full", "transformer_flow_matching_full_seed1", "transformer_flow_matching_full_seed2"]
 CHECKPOINT_DATASET = "cuspcore-checkpoints"
 CHECKPOINT_FILES = ("best.pt", "config.json")
 
@@ -86,6 +88,24 @@ TASKS = {
     **{f"dynesty_{r}": {"data": "small", "splits": ["test"], "commands": [
         f"python -W ignore scripts/bayes_factors.py --split test --n 50 --repeat {r}",
     ]} for r in range(3)},
+    # final model results in one gpu session: the seed ensemble on test and prior-shift splits, the fixed-m/l
+    # network on its own split, and every network on sparc (ensemble, sensitivity model, fixed m/l)
+    "final_gpu": {"data": "small", "gpu": True, "checkpoints": ENSEMBLE + ["transformer_flow_matching_full_aug",
+                                                                         "transformer_flow_matching_full_fixed_ml"],
+                  "splits": TEST_SPLITS + SHIFT_SPLITS + ["test_fixed_ml", "train"], "commands": [
+        f"python -W ignore scripts/eval_ensemble.py --runs {' '.join('outputs/val_eval/' + r for r in ENSEMBLE)} "
+        f"--splits {' '.join(TEST_SPLITS + SHIFT_SPLITS)} --out outputs/runs/ensemble_fm",
+        "python -W ignore scripts/evaluate.py --run outputs/val_eval/transformer_flow_matching_full_fixed_ml "
+        "--data-dir data/sims/small --splits test_fixed_ml --log-prob-galaxies 500",
+        "rm -rf outputs/val_eval/*/samples",
+        "python scripts/download_sparc.py",
+        f"python -W ignore scripts/sparc_network.py --runs {' '.join('outputs/val_eval/' + r for r in ENSEMBLE)} "
+        "--n-samples 334 --out outputs/sparc/network",
+        "python -W ignore scripts/sparc_network.py --runs outputs/val_eval/transformer_flow_matching_full_aug "
+        "--out outputs/sparc/network_aug",
+        "python -W ignore scripts/sparc_network.py --runs outputs/val_eval/transformer_flow_matching_full_fixed_ml "
+        "--out outputs/sparc/network_fixed_ml",
+    ]},
     # model selection on val, all candidates in one environment. runs live in outputs/val_eval, apart from local runs
     "eval_val": {"data": "small", "splits": VAL_SPLITS, "gpu": True, "checkpoints": CANDIDATES, "commands": [
         f"python -W ignore scripts/evaluate.py --run outputs/val_eval/{r} --data-dir data/sims/small --splits {s}"
