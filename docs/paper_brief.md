@@ -6,8 +6,7 @@ reason, every result with its uncertainty and source file, the limitations and t
 Numbers here are copied from the result files named next to them. If a number in the paper ever differs
 from the file, the file is right.
 
-Status: 2026-12-08. Two results are pending (exact-posterior check, ensemble weakness check and fixed-M/L
-intervals); they are marked PENDING below.
+Status: 2026-12-08, late. One result is pending (the exact-posterior check); it is marked PENDING below.
 
 ---
 
@@ -43,6 +42,7 @@ intervals); they are marked PENDING below.
 | P(core) rises with stellar mass | 0.63, 0.57, 0.85 by tercile, intervals overlap partly | suggestive only, say "consistent with" |
 | The network's advantage is correct inference, not only its prior | exact-posterior check | PENDING |
 | Robust to non-circular motions | no: coverage 0.574 / 0.855 under them, and the predictive flag does not catch it | a stated limitation |
+| Fixing M/L makes slopes overconfident; knowing it helps little | paired -0.039 coverage when wrongly fixed; 9% narrower when known (sec. 6.9) | strong |
 
 Words to avoid: "solves the cusp-core problem", "proves cores", "the profile of galaxy X is", any claim about
 the full profile shape for unseen families, any claim at radii other than 0.5 kpc as a headline.
@@ -333,15 +333,23 @@ A non-parametric method cannot extrapolate inward; the network stays calibrated 
   coverage falls from 0.662 / 0.950 in the weakest quartile to 0.374 / 0.706 in the strongest.
 - The posterior predictive flag (p < 0.01) flags 4% of clean galaxies but does **not** catch the failure:
   unflagged galaxies under non-circular motions still have 0.577 / 0.884 coverage.
-- Ensemble version (4.1c): PENDING (`outputs/weakness/ensemble`).
+- Ensemble version (4.1c; outputs/weakness/ensemble/summary.json): the same conclusions. Reliable up to the
+  same strength 0.025; the flag again fails (unflagged coverage 0.582 / 0.887). Coverage by strength quartile
+  0.662 / 0.948, 0.626 / 0.920, 0.576 / 0.862, 0.400 / 0.724, slightly better than seed 0 in each: pooling seeds
+  helps a little but does not remove the weakness.
 
 ### 6.9 M/L fixed vs free (protocol sec. 7)
 
 - Network trained with M/L fixed at 0.5 / 0.7, on matching data (test_fixed_ml): slope coverage 0.676 / 0.940,
   RMSE 0.279, AUC 0.947 (ensemble with M/L free on standard test: 0.694 / 0.952, RMSE 0.298, AUC 0.935).
   Knowing M/L helps only a little.
-- Wrongly fixing M/L when it varies: coverage falls (seed-level check 0.666 / 0.934 vs 0.697 / 0.956); the
-  paired version on the same galaxies with intervals: PENDING (`outputs/runs/fixed_ml_eval`).
+- **Wrongly fixing M/L** when it varies (paired, same 2000 test galaxies; outputs/runs/fixed_ml_eval):
+  coverage -0.039 [-0.054, -0.024] at 68% and -0.032 [-0.042, -0.023] at 95%, RMSE +0.017 [+0.009, +0.024],
+  AUC -0.006 [-0.011, -0.001]; all significant. Fixing M/L at a wrong value makes the slope overconfident.
+- **Knowing M/L** (fixed-M/L network on matching data vs the ensemble on test, unpaired, different galaxies):
+  slope posterior 9% narrower (mean sd 0.248 vs 0.273), RMSE -0.019 [-0.035, -0.001] (significant), coverage
+  and AUC not significantly different. M/L uncertainty is a modest part of the slope uncertainty.
+- Take-home: marginalize M/L rather than fix it; fixing it buys little precision and costs calibration.
 - Baselines: fixing M/L lowers coverage for every profile (sec. 6.4). SPARC: more decisive calls (sec. 6.7).
 
 ### 6.10 Exact-posterior check (protocol sec. 13): PENDING

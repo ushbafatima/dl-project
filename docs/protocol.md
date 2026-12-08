@@ -518,6 +518,15 @@ Outcome of the analysis (2026-12-08, outputs/tables, first 500 galaxies per spli
   galaxies called core, 92% of the decided ones, against their 58% with no undecided class. P(core) by
   stellar-mass tercile 0.63 (0.44 to 0.80), 0.57 (0.41 to 0.72), 0.85 (0.74 to 0.93): suggestive only.
 
+Outcome of 4.1(c) and section 7 (2026-12-08, Kaggle interactive GPU, fingerprints and checkpoint hashes checked):
+- 4.1(c), the ensemble on val: reliable up to the same non-circular strength 0.025 as seed 0; the flag again does
+  not work (unflagged val_noncircular 0.582 / 0.887); coverage per strength quartile 0.02 to 0.03 better than seed 0.
+- Section 7 (b), M/L wrongly fixed, paired on the 2000 test galaxies: coverage -0.039 [-0.054, -0.024] and
+  -0.032 [-0.042, -0.023], RMSE +0.017 [+0.009, +0.024], AUC -0.006 [-0.011, -0.001], all significant.
+- Section 7 (a), M/L known (test_fixed_ml) against M/L free (test), unpaired: slope posterior 9% narrower, RMSE
+  -0.019 [-0.035, -0.001] significant, coverage and AUC not significantly different. All-parameter coverage
+  excludes the two M/L dimensions (0.684 at 68% on test_fixed_ml).
+
 ## 15. Deviations log
 
 | date | change | reason |
