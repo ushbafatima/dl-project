@@ -211,7 +211,12 @@ Outcome of the 500-mock calibration (outputs/validation/sbc500, Bonferroni thres
   slightly low. Everything else passes, including the slope (0.684 / 0.946, KS p 0.82), converged 98.8%.
   The rule has no exception for this case, so Burkert MCMC results are reported with this failure stated
   next to them and are not called calibrated.
-- gNFW: pending.
+- gNFW: every quantity inside the window and every KS p >= 0.14 (log10_dist_factor now passes), but 94.8% of
+  chains converged (474 of 500), one short of the 95% bar. Not accepted by the rule; reported as calibrated on
+  every quantity with convergence 94.8%. Not rerun to pass.
+- Test splits (500 galaxies each), convergence: NFW 94 to 96%, Burkert 90 to 95%, gNFW 85 to 88%. Converged-only
+  slope coverage differs from all-galaxy coverage by at most 0.02 (gNFW test 0.556 vs 0.552) and no conclusion
+  changes, so no 150000-step rerun is triggered.
 
 ### 5.3 Model comparison (dynesty)
 NFW vs Burkert Bayes factors with nested sampling: dynesty, `sample="rslice"`, `bound="multi"`,
@@ -219,6 +224,11 @@ NFW vs Burkert Bayes factors with nested sampling: dynesty, `sample="rslice"`, `
 otherwise the preferred profile (cusp for NFW, core for Burkert). On 50 galaxies, 3 independent runs
 check the evidence scatter against dynesty's own error estimate. Bayes factors depend on the halo prior
 bounds, which are stated with the results.
+
+Outcome of 5.3 (50 test galaxies, 3 repeats): 43 labeled; 26 to 30% undecided (|ln B| < 1); 84 to 87% of
+decided calls correct; 9 to 12% of labeled galaxies called wrongly. ln Z scatter between runs 0.15 against
+dynesty's reported error 0.14, so the error estimate holds; 6% of galaxies change call between runs, all near
+|ln B| = 1.
 
 ### 5.4 Gaussian process baseline (non-parametric)
 A GP on the dark matter contribution y(r) = v_dm^2(r) as a function of s = ln r (true frame).
@@ -333,6 +343,9 @@ nuisances (2 to 3), and from the profile shape assumption (3 to 4 and 5).
   Not used: preprints without a published version (Shinozaki et al. 2026, arXiv 2601.13868; Da Silva 2026,
   arXiv 2610.05871) and pre-2025 analyses (Li et al. 2020; Khelashvili et al. 2023), per the literature rule.
 - Population result: P(core) against stellar mass, using only galaxies the data constrain.
+- Convergence on SPARC: the test-split rule of 5.2 applies unchanged (all galaxies in the tables, converged-only
+  next to them, 150000-step rerun of the unconverged if a conclusion changes). Written 2026-12-08 after the
+  SPARC baseline run finished (gNFW converged 89%) and before any comparison with the network.
 
 ### 8.1 Real galaxies beyond SPARC (priority 2, if the data qualify)
 
@@ -416,7 +429,10 @@ because pooling seeds is a known way to improve calibration and robustness at no
 Headline numbers are from the ensemble with bootstrap intervals. Each single seed is also reported, with the
 seed mean and standard deviation, so the effect of pooling is visible.
 
-## 13. Exact-posterior check (done last, cut first if time runs out)
+## 13. Exact-posterior check
+
+Promoted on 2026-12-08 from "done last, cut first" to a priority, before it was run: it is the direct test
+of whether the network's advantage over the baselines is correct inference or only its prior.
 
 On the first 200 test galaxies, the NPE posterior is compared with a reference posterior from MCMC on the
 same spline model. The simulator prior has no closed form, so its density comes from an unconditional flow
@@ -436,8 +452,11 @@ Targets (from 2026-12-06), on test, for the selected model:
 The targets were set against the Laplace baselines. They are now evaluated against the MCMC and GP baselines,
 which are stronger. Targets that are missed are reported as missed, with a reason.
 
-Compute: N (section 5), the emcee step limit, and the number of SPARC and FIRE runs are fixed here after
-timing on 20 **val** galaxies. To be filled in.
+Compute (fixed before the test runs, recorded 2026-12-08): N = 500 galaxies per test split for every baseline,
+60000 steps per MCMC chain, 1000 posterior draws per galaxy for every method, 50 galaxies x 3 repeats for
+dynesty, all 175 SPARC galaxies once per method. FIRE-2 (section 9) waits on the h5py decision.
+"SBC and TARP clean" is read as: every SBC KS distance below the Bonferroni 5% critical value for the
+number of quantities tested, and TARP area below 0.02. Scored on the ensemble (section 12).
 
 ## 15. Deviations log
 
