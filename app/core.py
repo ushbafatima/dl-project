@@ -133,20 +133,28 @@ def formula_fits(data: dict, seed: int = 0) -> dict:
     return out
 
 
+def _table(app_name: str, local: Path) -> Path | None:
+    """app/data/<app_name> (shipped with the app), else the local research output."""
+    for path in (ROOT / "app" / "data" / app_name, local):
+        if path.exists():
+            return path
+    return None
+
+
 def precomputed_sparc(name: str) -> dict:
     """the paper's precomputed results for one sparc galaxy: mcmc / gp calls, flags, hayashi et al. 2026."""
     out = {}
-    net = ROOT / "outputs" / "sparc" / "network" / "galaxies.csv"
-    if net.exists():
+    net = _table("sparc_network.csv", ROOT / "outputs" / "sparc" / "network" / "galaxies.csv")
+    if net:
         row = pd.read_csv(net).set_index("name").loc[name]
         out |= {"flagged": bool(row["flagged"]), "constrained": bool(row["constrained"]), "science": bool(row["science"]),
                 "inner_data": bool(row["data_inside_0p5kpc"])}
     for fit in ("nfw", "burkert", "gnfw", "gp"):
-        path = ROOT / "outputs" / "sparc" / fit / "galaxies.csv"
-        if path.exists():
+        path = _table(f"sparc_{fit}.csv", ROOT / "outputs" / "sparc" / fit / "galaxies.csv")
+        if path:
             out[f"mcmc_{fit}"] = str(pd.read_csv(path).set_index("name").loc[name, "call"])
-    hay = ROOT / "outputs" / "tables" / "sparc_hayashi.csv"
-    if hay.exists():
+    hay = _table("sparc_hayashi.csv", ROOT / "outputs" / "tables" / "sparc_hayashi.csv")
+    if hay:
         h = pd.read_csv(hay).set_index("name")
         if name in h.index:
             out["hayashi_slope"] = float(h.loc[name, "hayashi_slope_0p5kpc"])
