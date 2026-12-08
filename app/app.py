@@ -40,11 +40,15 @@ def css() -> str:
     .block-container {padding-top:1.6rem; max-width:1300px;}
     .hero h1 {font-size:2.5rem; font-weight:700; margin:0; color:#EDEBD7;}
     .hero p {color:#b9b6a6; font-size:1.05rem; margin:0.3rem 0 1rem 0;}
-    .card {background:#2E2921; border:1px solid #3F3A30; border-radius:14px; padding:0.8rem 1rem;}
-    .card .k {color:#9a978a; font-size:0.78rem; text-transform:uppercase; letter-spacing:0.08em;}
-    .card .v {color:#EDEBD7; font-size:1.55rem; font-weight:600; margin-top:0.15rem;}
-    .card .s {color:#9a978a; font-size:0.8rem;}
-    .badge {display:inline-block; padding:0.2rem 0.9rem; border-radius:999px; font-weight:700; font-size:1.3rem;}
+    /* every card has the same height and three fixed rows (label, value, note), so the rows line up across cards */
+    .card {background:#2E2921; border:1px solid #3F3A30; border-radius:14px; padding:0.9rem 1.1rem; height:7rem;
+           box-sizing:border-box; display:flex; flex-direction:column;}
+    .card .k {color:#9a978a; font-size:0.75rem; text-transform:uppercase; letter-spacing:0.08em; line-height:1rem;}
+    .card .v {color:#EDEBD7; font-size:1.55rem; font-weight:600; line-height:2.4rem; height:2.4rem; margin-top:0.35rem;
+              display:flex; align-items:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+    .card .s {color:#9a978a; font-size:0.8rem; line-height:1.1rem; margin-top:auto;
+              white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+    .badge {display:inline-block; padding:0.1rem 0.85rem; border-radius:999px; font-weight:700; font-size:1.1rem; line-height:1.6rem;}
     .core {background:#35369C; color:#EDEBD7;} .cusp {background:#C8C793; color:#24201A;}
     .undecided {background:#4a4436; color:#EDEBD7;} .none {background:#4a4436; color:#EDEBD7;}
     .live {color:#9C9EF0; font-size:0.85rem;}
@@ -125,7 +129,7 @@ with st.spinner("running the trained networks on this galaxy..."):
 
 lo, med, hi = (float(x) for x in np.quantile(s["slopes"], [0.16, 0.5, 0.84]))
 cols = st.columns(5)
-cols[0].markdown(card("answer", badge(s["call"]), "probability 95% or more needed to decide"), unsafe_allow_html=True)
+cols[0].markdown(card("answer", badge(s["call"]), "needs 95% to decide"), unsafe_allow_html=True)
 cols[1].markdown(card("P(core)", f"{s['p_core']:.2f}", f"slope below {CORE_MAX_SLOPE} at 0.5 kpc"), unsafe_allow_html=True)
 cols[2].markdown(card("P(cusp)", f"{s['p_cusp']:.2f}", f"slope above {CUSP_MIN_SLOPE} at 0.5 kpc"), unsafe_allow_html=True)
 cols[3].markdown(card("slope at 0.5 kpc", f"{med:.2f}", f"68% range {lo:.2f} to {hi:.2f}"), unsafe_allow_html=True)
@@ -135,10 +139,10 @@ st.markdown(f"<p class='live'>computed live: 1002 posterior draws from the 3 tra
             f"{n_used} data points</p>", unsafe_allow_html=True)
 
 left, right = st.columns(2)
-left.pyplot(figures.rotation_curve(s), width="stretch")
-right.pyplot(figures.slope_distribution(s, fits), width="stretch")
-left.pyplot(figures.density_profile(s), width="stretch")
-right.pyplot(figures.slope_profile(s), width="stretch")
+figures.show(left, figures.rotation_curve(s))
+figures.show(right, figures.slope_distribution(s, fits))
+figures.show(left, figures.density_profile(s))
+figures.show(right, figures.slope_profile(s))
 
 st.markdown("### In 3D")
 tab_halo, tab_post = st.tabs(["the halo", "why is it uncertain?"])

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import io
 import sys
 from pathlib import Path
 
@@ -20,11 +21,24 @@ plt.rcParams.update({"font.size": 10, "axes.titlesize": 11, "axes.labelsize": 10
 C = {"model": DARK_PALETTE[0], "cream": "#C8C793", "lavender": DARK_PALETTE[2], "truth": "#F4F3E6", "muted": "#9a978a",
      "core": "#7C7FD9", "cusp": "#C8C793", "zone": "#3a352d"}
 SIZE = (5.2, 3.5)
+# same canvas and same axes box for all four panels, so they line up when shown side by side.
+# keep enough left room for the log density labels (10^8) and bottom room for the x label.
+MARGINS = {"left": 0.15, "right": 0.97, "bottom": 0.15, "top": 0.91}
 
 
 def _fig():
     fig, ax = plt.subplots(figsize=SIZE)
+    fig.subplots_adjust(**MARGINS)
     return fig, ax
+
+
+def show(col, fig) -> None:
+    """draw a panel at its full fixed canvas. st.pyplot crops each figure tightly, so panels with
+    longer labels or legends came out a different size and the grid did not line up."""
+    buf = io.BytesIO()
+    fig.savefig(buf, format="png", dpi=200, bbox_inches=fig.bbox_inches, facecolor=fig.get_facecolor())
+    plt.close(fig)
+    col.image(buf.getvalue(), width="stretch")
 
 
 def rotation_curve(s: dict):
@@ -44,8 +58,10 @@ def rotation_curve(s: dict):
     ax.set_ylabel("rotation velocity (km/s)")
     ax.set_title("rotation curve")
     ax.set_xlim(0, r.max() * 1.05)
-    ax.set_ylim(bottom=min(0, float(np.min(root(sq(s["v_gas"]))) * 1.1)))
-    ax.legend(ncol=3, loc="upper center", bbox_to_anchor=(0.5, -0.2))
+    top = float(np.max(np.r_[c["hi95"], s["v_obs"] + s["e_v_obs"]]))
+    # headroom above the curve for the legend: inside the axes, so this panel is the same size as the rest
+    ax.set_ylim(min(0, float(np.min(root(sq(s["v_gas"]))) * 1.1)), top * 1.35)
+    ax.legend(ncol=3, loc="upper left", columnspacing=1.0, handlelength=1.6)
     return fig
 
 
