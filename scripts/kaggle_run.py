@@ -106,6 +106,15 @@ TASKS = {
         "python -W ignore scripts/sparc_network.py --runs outputs/val_eval/transformer_flow_matching_full_fixed_ml "
         "--out outputs/sparc/network_fixed_ml",
     ]},
+    # follow-ups that need fresh draws: weakness check with the seed ensemble (4.1c), and the fixed-m/l network with
+    # per-galaxy draws on its own split and on the standard test galaxies, for the unpaired bootstrap of section 7
+    "followup_gpu": {"data": "small", "gpu": True, "checkpoints": ENSEMBLE + ["transformer_flow_matching_full_fixed_ml"],
+                     "splits": VAL_SPLITS + ["test", "test_fixed_ml"], "commands": [
+        f"python -W ignore scripts/weakness_check.py --runs {' '.join('outputs/val_eval/' + r for r in ENSEMBLE)} "
+        "--splits val val_inner_bias val_noncircular --n-samples 334 --out outputs/weakness/ensemble",
+        "python -W ignore scripts/eval_ensemble.py --runs outputs/val_eval/transformer_flow_matching_full_fixed_ml "
+        "--splits test_fixed_ml test --n-per-run 1000 --out outputs/runs/fixed_ml_eval",
+    ]},
     # exact-posterior check (protocol 13): train q with v_obs hidden, test it, then reference mcmc and comparison
     "exact_check": {"data": "full", "gpu": True, "checkpoints": ENSEMBLE, "splits": ["train", "val"], "commands": [
         "python scripts/generate_data.py --config configs/data/small.json --out data/sims/small --splits test",

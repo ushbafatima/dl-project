@@ -496,6 +496,28 @@ Outcome on the ensemble (2026-12-08, outputs/runs/ensemble_fm, small test splits
 - Baseline comparisons use the first 500 galaxies of each split, the galaxies the baselines were run on
   (section 5); the network's 2000-galaxy numbers are reported separately (written before the analysis).
 
+Outcome of the analysis (2026-12-08, outputs/tables, first 500 galaxies per split, bootstrap 95% intervals):
+- Main comparison (main_comparison.csv, paired.csv): the ensemble is significantly better than every baseline
+  on test, test_exact, test_inner_bias and test_noncircular in coverage and RMSE. On test_dc14 it is better in
+  95% coverage and RMSE, while 68% coverage (-0.022, interval -0.070 to +0.028) and AUC against gNFW are not
+  significantly different: DC14 halos are close to the gNFW shape.
+- Overconfidence decomposition (overconfidence.csv), slope coverage at 68%: NFW 0.18 / 0.17 / 0.23 and Burkert
+  0.20 / 0.21 / 0.29 across steps 1 / 2 / 3, confidently wrong 25 to 30% throughout, so the shape assumption
+  dominates; gNFW 0.36 / 0.50 / 0.55, so the Laplace approximation is its largest source, then the shape (0.55
+  to the network's 0.70), then the nuisances. Fixing M/L lowers coverage for every profile (by 0.04 to 0.06).
+- GP by inner data (gp_inner_split.csv), test: with a point inside 0.5 kpc 0.64 / 0.93, without 0.41 / 0.85;
+  the ensemble 0.71 / 0.96 and 0.69 / 0.95.
+- Data sufficiency (data_sufficiency*.csv): 46% of test galaxies constrained; 92% in the cell with inner data
+  and low baryon fraction, 10 to 17% when the first point is beyond about 1.2 kpc; coverage 0.66 to 0.77 in
+  almost every cell. On SPARC the map predicts 52 constrained unflagged galaxies, the ensemble constrains 53.
+- SPARC (sparc_*.csv, sparc_summary.json), 119 unflagged science galaxies: ensemble 11 core, 0 cusp, 108
+  undecided; none of the 11 survives the sensitivity model, so all depend on the circular-orbit assumption.
+  No opposite calls against gNFW or Burkert, 3 against the GP, 11 against NFW (all cusp by construction).
+  Hayashi et al.: 0 opposite calls; their slope at 0.5 kpc inside our 95% interval for 95% of 81 unflagged
+  shared galaxies and for all 33 constrained ones (gNFW: 85% and 76%). Williams et al. selection: 14% of
+  galaxies called core, 92% of the decided ones, against their 58% with no undecided class. P(core) by
+  stellar-mass tercile 0.63 (0.44 to 0.80), 0.57 (0.41 to 0.72), 0.85 (0.74 to 0.93): suggestive only.
+
 ## 15. Deviations log
 
 | date | change | reason |
