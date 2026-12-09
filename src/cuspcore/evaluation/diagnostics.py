@@ -13,14 +13,22 @@ from scipy.stats import genpareto
 from torch import nn
 
 
-def c2st_accuracy(a: np.ndarray, b: np.ndarray, seed: int = 0, epochs: int = 20, hidden: int = 128) -> float:
-    """held-out accuracy of an mlp telling rows of a (n, d) from rows of b (n, d); half the rows are held out."""
+def c2st_accuracy(a: np.ndarray, b: np.ndarray, seed: int = 0, epochs: int = 20, hidden: int = 128,
+                  paired: bool = False) -> float:
+    """held-out accuracy of an mlp telling rows of a (n, d) from rows of b (n, d); half the rows are held out.
+    paired: row i of a and row i of b describe the same galaxy, so both go to the same half. otherwise the
+    classifier can memorise a galaxy from one copy and is pushed below chance on the other."""
     gen = torch.Generator().manual_seed(seed)
     x = torch.as_tensor(np.concatenate([a, b]), dtype=torch.float32)
     y = torch.cat([torch.zeros(len(a)), torch.ones(len(b))])
     x = (x - x.mean(0)) / x.std(0).clamp_min(1e-6)
-    perm = torch.randperm(len(x), generator=gen)
-    train, test = perm[: len(x) // 2], perm[len(x) // 2:]
+    if paired:
+        g = torch.randperm(len(a), generator=gen)
+        tr, te = g[: len(a) // 2], g[len(a) // 2:]
+        train, test = torch.cat([tr, tr + len(a)]), torch.cat([te, te + len(a)])
+    else:
+        perm = torch.randperm(len(x), generator=gen)
+        train, test = perm[: len(x) // 2], perm[len(x) // 2:]
     torch.manual_seed(seed)
     net = nn.Sequential(nn.Linear(x.shape[1], hidden), nn.ReLU(), nn.Linear(hidden, hidden), nn.ReLU(), nn.Linear(hidden, 1))
     opt = torch.optim.Adam(net.parameters(), lr=1e-3)

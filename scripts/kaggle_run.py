@@ -123,6 +123,16 @@ TASKS = {
         f"python -W ignore scripts/fire_check.py --runs {' '.join('outputs/val_eval/' + r for r in ENSEMBLE)} "
         "--profiles outputs/fire --out outputs/fire",
     ]},
+    # exact-posterior check, final design (protocol 13): classifier two-sample test of the joint
+    "joint_c2st": {"data": "full", "gpu": True, "checkpoints": ENSEMBLE, "splits": ["val", "test"], "commands": [
+        f"python -W ignore scripts/joint_c2st.py --runs {' '.join('outputs/val_eval/' + r for r in ENSEMBLE)} "
+        "--data-dir data/sims/full --out outputs/joint_c2st",
+    ]},
+    # m11q's dark-matter-only twin, the one twin of a selected fire galaxy (protocol 9)
+    "fire_twin": {"data": "small", "splits": ["val"], "commands": [
+        "pip install -q h5py",
+        "python scripts/fire_profiles.py --galaxies --twins m11q_res880 --out outputs/fire --work /tmp/fire",
+    ]},
     # exact-posterior check (protocol 13): train q with v_obs hidden, test it, then reference mcmc and comparison
     "exact_check": {"data": "full", "gpu": True, "checkpoints": ENSEMBLE, "splits": ["train", "val"], "commands": [
         "python scripts/generate_data.py --config configs/data/small.json --out data/sims/small --splits test",

@@ -58,6 +58,18 @@ def formula_fit_calls(data: dict, truth: float, seed: int) -> dict:
     return out
 
 
+def update_twins(profiles: Path, out: Path) -> None:
+    """twin slopes measured after the main run join the table; every other column is left as it was."""
+    table = pd.read_csv(out / "fire_galaxies.csv")
+    for i, name in enumerate(table["galaxy"]):
+        path = profiles / f"{name}_dmo.json"
+        if path.exists():
+            twin = json.loads(path.read_text())
+            table.loc[i, ["dmo_twin_slope_05", "dmo_twin_err"]] = [twin["slope_05"], twin["slope_05_err"]]
+    table.to_csv(out / "fire_galaxies.csv", index=False)
+    print(table[["galaxy", "truth_slope_05", "dmo_twin_slope_05", "dmo_twin_err"]].to_string(index=False))
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--runs", nargs="+", type=Path, required=True)
@@ -68,7 +80,12 @@ def main() -> None:
     parser.add_argument("--device", default="auto")
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--out", type=Path, default=Path("outputs/fire"))
+    parser.add_argument("--update-twins", action="store_true",
+                        help="only fill the dark-matter-only twin columns of an existing table, no new inference")
     args = parser.parse_args()
+    if args.update_twins:
+        update_twins(args.profiles, args.out)
+        return
     set_seed(args.seed)
     device = pick_device(args.device)
     args.out.mkdir(parents=True, exist_ok=True)

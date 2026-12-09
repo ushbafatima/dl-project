@@ -500,6 +500,61 @@ the reference must be the same posterior.
   prior, if the median KS distance is below 0.1 and at least 80% of accepted galaxies have k below 0.7.
   Otherwise the gap is reported as it is.
 
+**Outcome of the first run (2026-12-09, Kaggle T4, test fingerprint 36894243933838ce, ensemble hashes checked).**
+q trained 60 epochs and was still improving at the end (val loss -13.5 to -14.8 over the last 10 epochs). The
+classifier test rejected it (accuracy 0.620 > 0.55). The reference sampler converged for 1 to 9% of galaxies per
+block within 60000 steps; 7 of 200 were accepted. Under the rules above the check is **inconclusive**: no valid
+reference exists, which says nothing about the network.
+
+**Second attempt planned, then dropped before it ran (2026-12-09).** Continuing q's training was tested first on a
+small set: its loss went from -15.0 to +13.5 within one epoch even with a warm-up, so restarting the optimizer
+throws q off its solution and the late improvement of the first run came from the learning rate falling to
+zero, not from too few epochs. Importance weights on 3 galaxies were also extremely uneven (effective sample
+size about 2 of 60). The reference-posterior route needs a second learned model and 13-D sampling, the two parts
+that failed, so it is replaced (section 15).
+
+**Final design: classifier two-sample test of the joint (written 2026-12-09, before it was run).**
+If the network's posterior equals the true posterior, pairs (theta from the network given x, x) have exactly the
+distribution of the simulator's pairs (true theta, x), so no classifier can tell them apart (Lopez-Paz and Oquab
+2017; Linhart et al. 2023). No reference posterior, no helper model, no MCMC.
+- Data (amended before the run): the full test split (20000 galaxies), which no choice ever used; the full val
+  split is not used for the network tests because each seed's saved checkpoint was the epoch with the best loss on
+  it. Null control: true parameters of the full val split against those of the full test split. Both regenerated,
+  fingerprints printed.
+- Network draws: per galaxy, 7 draws from each seed (21); one of them, chosen at random, is the network's draw (an
+  equal-mixture draw of the ensemble).
+- Features of x, computed without the network: catalog inclination and its error, relative distance error, log
+  number of points, log first and last radius, log max |v_obs|, and v_obs, its error and the gas, disk and bulge
+  curves divided by max |v_obs|, linearly interpolated at 8 radii (0.25, 0.5, 1, 2, 4, 8, 16, 32 kpc), each with
+  a flag for whether the radius lies inside the observed range (0 outside).
+- Each accuracy is the mean of 3 classifier runs with different seeds and splits (amended before the run, to remove
+  the luck of one initialisation and split; the chance band below is that of a single run, so slightly conservative).
+- Tests (the classifier of the q check: MLP 2 x 128, 20 epochs; half of the galaxies held out, both rows of a
+  galaxy on the same side, since a galaxy seen in training would otherwise push the classifier below chance on
+  its other row; found and fixed in a small local check before the run):
+  1. joint: (all 13 parameters standardized, features), network against truth;
+  2. slope: (gamma(0.5 kpc), features), network against truth;
+  3. positive control: as 1 and 2 with the network draw pulled 30% toward the galaxy's posterior median (an
+     overconfident posterior, about the size of the known failure under non-circular motions);
+  4. null control: (true theta, features) of val against those of the test split.
+- Features of the slope test also include the network's posterior median and 68% half-width of gamma(0.5 kpc)
+  (functions of x, the same for both rows of a galaxy, so the hypothesis tested is unchanged).
+- Rule (amended 2026-12-09 before the run, see below): sigma = sqrt(0.25 / held-out rows); chance is 0.5 +- 3 sigma
+  (0.489 to 0.511 at 20000 rows). The test is valid if both positive controls exceed 0.5 + 3 sigma and the null
+  control lies within 0.5 +- 3 sigma; otherwise it is reported as uninformative. For the joint and the slope test:
+  category 1, indistinguishable from the true posterior (at most 0.5 + 3 sigma); category 2, detectably different
+  but closer to the truth than a 30% overconfident posterior (above 0.5 + 3 sigma, below that test's positive
+  control); category 3, as far off as a 30% overconfident posterior or further. The network's advantage is
+  attributed to correct inference if both tests are in category 1 (stated as indistinguishable) or in categories 1
+  and 2 (stated as close to, not equal to, the true posterior).
+- Amendment, disclosed: the first version of this rule (pass at most 0.55, power at least 0.60, null at most 0.53)
+  was replaced before the real run. A local pilot computed **only the controls** (2000 small-val galaxies; the
+  network's own tests were not computed): joint positive control 0.608, slope positive control 0.525 (0.536 with
+  the median and width features), null 0.484. The best possible accuracy for a single number shrunk by 30% is
+  0.585 (overlap of the two distributions), so the 0.60 power bar could never be met by the slope test.
+- Disclosure: the first-run results above (q rejected, 7 of 200 accepted, PSIS k of the rejected q) were seen
+  before this design; none of them involves this test or its data.
+
 ## 14. Targets and compute
 
 Targets (from 2026-12-06), on test, for the selected model:
@@ -573,6 +628,7 @@ Outcome of 4.1(c) and section 7 (2026-12-08, Kaggle interactive GPU, fingerprint
 | 2026-12-07 | GP (5.4) also requires gamma(0.5 kpc) >= 0, and rejects unphysical draws as whole joint draws instead of redrawing the curve | physics: for a spherical halo with isotropic or radially biased orbits the density cannot rise outward (Eddington; An & Evans 2006 at the centre), and every other method already has gamma >= 0 through its profile family, so without it the GP alone could return impossible slopes. statistics: redrawing only the curve kept hyperparameters at full weight that mostly give unphysical curves, a biased posterior. decided after a 32-galaxy val sanity run (slopes from -2.6 to 6.5), before any GP result on test |
 | 2026-12-08 | no comparison with the Li et al. 2020 halo catalog; Hayashi et al. 2026 is the external comparison, and the SPARC baselines use the network's priors only | the instructor asks for 2025+ peer-reviewed literature. Li et al. 2020 is released only as raw chains; its role as a check of our MCMC code is already covered by the 500-mock calibration and the agreement with emcee and dynesty (5.2). "agrees with formula fits" (proposal) is our own NFW, Burkert and gNFW fits on SPARC. decided before any SPARC fit was run |
 | 2026-12-08 | exact-posterior check (13): conditional prior q(theta | data without v_obs) instead of an unconditional prior; two emcee runs from different starts instead of emcee against dynesty; PSIS k added | the simulator's theta depends on baryons, errors and radii, so an unconditional prior gives a different posterior from the one the network learns; a neural prior inside 13-D nested sampling would take days; PSIS is the standard check that one posterior covers another. decided before any part was run |
+| 2026-12-09 | exact-posterior check (13) replaced by a classifier two-sample test of the joint (network draws against true parameters, with positive and null controls) | the reference-posterior design failed twice at its helper model (q rejected; continued training destabilized it) and its 13-D sampling (1 to 9% converged); the joint test checks the network directly against the simulator, needs no helper model or MCMC, and is a standard calibration test in simulation-based inference. first-run results were seen before this choice (disclosed in section 13) |
 
 ## 16. Limitations and out of scope (stated in the paper)
 
