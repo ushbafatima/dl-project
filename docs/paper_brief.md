@@ -479,6 +479,7 @@ Grotesk, ink background, larger text). Regenerate with `python scripts/paper_fig
 | sparc_calls.png | core / cusp / undecided per method on SPARC | SPARC |
 | sparc_hayashi.png | our slopes against Hayashi et al. 2026 | SPARC |
 | sparc_pcore_mass.png | P(core) against stellar mass | SPARC population |
+| fire.png | FIRE-2: every mock's 68% interval for network, NFW fit, Burkert fit, coloured by call; true slope and the m11q no-feedback twin | FIRE-2 (sec. 6.12) |
 | exact-check result | table in sec. 6.10 (a figure is optional) | done |
 
 Older per-run figures (calibration curves, SBC, TARP) are in `outputs/runs/ensemble_fm/figures` (old colours).

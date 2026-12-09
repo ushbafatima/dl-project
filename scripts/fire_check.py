@@ -41,8 +41,9 @@ def covers(draws: np.ndarray, truth: float, level: float) -> np.ndarray:
     return (truth >= lo) & (truth <= hi)
 
 
-def formula_fit_calls(data: dict, truth: float, seed: int) -> dict:
-    out = {}
+def formula_fit_calls(data: dict, truth: float, seed: int, save: Path) -> dict:
+    """coverage and calls of the nfw and burkert fits; their slope draws go to save for the figure."""
+    out, draws = {}, {}
     for name in ("nfw", "burkert"):
         slopes = []
         for g in range(len(data["n_points"])):
@@ -51,10 +52,11 @@ def formula_fit_calls(data: dict, truth: float, seed: int) -> dict:
             fit = fit_curve(name, f("radius"), f("v_obs"), f("e_v_obs"), f("v_gas"), f("v_disk"), f("v_bulge"),
                             np.random.default_rng([seed, g]), n_samples=1000)
             slopes.append(fit["slope_samples"])
-        s = np.stack(slopes, axis=1)  # (draws, realizations)
+        s = draws[name] = np.stack(slopes, axis=1)  # (draws, realizations)
         calls = slope_calls(s)["call"]
         out[name] = {"cover68": float(covers(s, truth, 0.68).mean()), "cover95": float(covers(s, truth, 0.95).mean()),
                      **{f"calls_{c}": int((calls == c).sum()) for c in ("core", "cusp", "undecided")}}
+    np.savez_compressed(save, **{k: v.astype(np.float32) for k, v in draws.items()})
     return out
 
 
@@ -127,7 +129,7 @@ def main() -> None:
             "median_p_core": float(np.median(calls["p_core"])), "median_p_cusp": float(np.median(calls["p_cusp"])),
             **{f"calls_{c}": int((calls["call"] == c).sum()) for c in ("core", "cusp", "undecided")},
             "mocks_flagged_frac": float(np.any(np.stack(list(flags.values())), axis=0).mean()),
-            **{f"{fit}_{k}": v for fit, res in formula_fit_calls(data, truth, args.seed).items() for k, v in res.items()},
+            **{f"{fit}_{k}": v for fit, res in formula_fit_calls(data, truth, args.seed, args.out / f"{g['name']}_fits.npz").items() for k, v in res.items()},
         })
         print(json.dumps(rows[-1], default=float), flush=True)
     table = pd.DataFrame(rows)

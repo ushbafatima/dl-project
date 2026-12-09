@@ -4,7 +4,7 @@
     python scripts/paper_figures.py --mode dark    # slides and app, outputs/figures/dark
 
 nothing is recomputed except bootstrap intervals for the prior-shift panel; every number comes from
-outputs/tables, outputs/runs/ensemble_fm and outputs/sparc.
+outputs/tables, outputs/runs/ensemble_fm, outputs/sparc and outputs/fire.
 """
 
 from __future__ import annotations
@@ -224,6 +224,49 @@ def fig_pipeline(plt, c, out):
     fig.savefig(out / "pipeline.png")
 
 
+FIRE_GALAXIES = (("m10q_res30", "m10q"), ("m11b_res2100", "m11b"), ("m11q_res880", "m11q"))
+
+
+def fig_fire(plt, c, out):
+    from cuspcore.evaluation.calls import slope_calls
+    fire = ROOT / "outputs" / "fire"
+    t = pd.read_csv(fire / "fire_galaxies.csv").set_index("galaxy")
+    call_col = {"core": c["main"], "undecided": c["muted"], "cusp": c["third"]}
+    fig, axes = plt.subplots(1, 3, figsize=size(8.4, 3.6), sharey=True)
+    for ax, (key, short) in zip(axes, FIRE_GALAXIES):
+        fits = np.load(fire / f"{key}_fits.npz")
+        methods = (("network", np.load(fire / f"{key}_draws.npz")["slopes"]), ("NFW fit", fits["nfw"]), ("Burkert fit", fits["burkert"]))
+        ax.axvspan(CORE_MAX_SLOPE, CUSP_MIN_SLOPE, color=c["fill"], lw=0)  # neither core nor cusp
+        truth, err = t.loc[key, "truth_slope_05"], t.loc[key, "truth_err"]
+        ax.axvspan(truth - err, truth + err, color=c["ink"], alpha=0.15, lw=0)
+        ax.axvline(truth, color=c["ink"], lw=1.1)
+        for m, (name, s) in enumerate(methods):
+            lo, med, hi = np.quantile(s, [0.16, 0.5, 0.84], axis=0)
+            calls = slope_calls(s)["call"]
+            base = (2 - m) * 120  # bands of 100 mocks with a gap, network on top
+            for rank, k in enumerate(np.argsort(med)):
+                y = base + rank
+                ax.plot([lo[k], hi[k]], [y, y], color=call_col[calls[k]], lw=0.9, solid_capstyle="butt")
+        if not np.isnan(t.loc[key, "dmo_twin_slope_05"]):
+            tw = t.loc[key, "dmo_twin_slope_05"]
+            ax.axvline(tw, color=c["fourth"], ls="--", lw=1.0)
+            ax.text(tw + 0.04, 5, f"same halo,\nno feedback\n({tw:.2f})", fontsize=fs(6.5), color=c["fourth"], va="bottom")
+        ax.set_xlim(-0.1, 1.9)
+        ax.set_ylim(-8, 350)
+        ax.set_title(f"{short}  (true slope {truth:.2f})")
+        ax.set_xlabel("dark matter slope at 0.5 kpc")
+        ax.grid(False)
+    axes[0].set_yticks([290, 170, 50], [name for name, _ in methods])
+    axes[0].tick_params(axis="y", length=0)
+    from matplotlib.lines import Line2D
+    handles = [Line2D([], [], color=call_col[k], lw=2, label=f"called {k}") for k in ("core", "undecided", "cusp")]
+    handles.append(Line2D([], [], color=c["ink"], lw=1.1, label="true slope (particles)"))
+    fig.legend(handles=handles, ncol=4, fontsize=fs(7.5), loc="upper center", bbox_to_anchor=(0.5, 1.07), frameon=False)
+    fig.suptitle("FIRE-2: 100 mock observations per galaxy, one line each (68% interval), sorted by median; shaded: between core and cusp",
+                 y=-0.02, va="top", fontsize=fs(8), color=c["muted"])
+    fig.savefig(out / "fire.png")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--mode", choices=["light", "dark"], default="light")
@@ -234,7 +277,8 @@ def main() -> None:
     out = ROOT / "outputs" / "figures" / args.mode
     out.mkdir(parents=True, exist_ok=True)
     c = roles(args.mode)
-    for make in (fig_pipeline, fig_comparison, fig_overconfidence, fig_robustness, fig_sparc_calls, fig_hayashi, fig_population, fig_sufficiency):
+    for make in (fig_pipeline, fig_comparison, fig_overconfidence, fig_robustness, fig_sparc_calls, fig_hayashi, fig_population, fig_sufficiency,
+                 fig_fire):
         make(plt, c, out)
         plt.close("all")
         print(f"{make.__name__} done", flush=True)
