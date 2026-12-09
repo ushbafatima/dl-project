@@ -6,7 +6,7 @@ reason, every result with its uncertainty and source file, the limitations and t
 Numbers here are copied from the result files named next to them. If a number in the paper ever differs
 from the file, the file is right.
 
-Status: 2026-12-08, late. One result is pending (the exact-posterior check); it is marked PENDING below.
+Status: 2026-12-09. All results are in.
 
 ---
 
@@ -40,7 +40,8 @@ Status: 2026-12-08, late. One result is pending (the exact-posterior check); it 
 | Most SPARC galaxies cannot decide cusp vs core | 108 of 119 undecided (sec. 6.7) | strong, it is what calibrated inference says |
 | SPARC confident calls are cores | 11 of 11 decided are cores, 0 contradictions with Hayashi et al. 2026 | moderate: none survives the sensitivity model |
 | P(core) rises with stellar mass | 0.63, 0.57, 0.85 by tercile, intervals overlap partly | suggestive only, say "consistent with" |
-| The network's advantage is correct inference, not only its prior | exact-posterior check | PENDING |
+| The network's posterior is indistinguishable from the true Bayesian posterior | joint classifier test, all 13 parameters and the slope, valid controls (sec. 6.10) | strong |
+| On realistic hydrodynamic galaxies it is never confidently wrong and recovers a feedback core | FIRE-2, 3 galaxies (sec. 6.12) | strong for these 3, a case study |
 | Robust to non-circular motions | no: coverage 0.574 / 0.855 under them, and the predictive flag does not catch it | a stated limitation |
 | Fixing M/L makes slopes overconfident; knowing it helps little | paired -0.039 coverage when wrongly fixed; 9% narrower when known (sec. 6.9) | strong |
 
@@ -352,13 +353,28 @@ A non-parametric method cannot extrapolate inward; the network stays calibrated 
 - Take-home: marginalize M/L rather than fix it; fixing it buys little precision and costs calibration.
 - Baselines: fixing M/L lowers coverage for every profile (sec. 6.4). SPARC: more decisive calls (sec. 6.7).
 
-### 6.10 Exact-posterior check (protocol sec. 13): PENDING
+### 6.10 Exact-posterior check (protocol sec. 13; outputs/joint_c2st/summary.json)
 
-Question: is the network's posterior the true Bayesian posterior of the simulator (so its advantage is
-correct inference, not only its prior)? Reference posterior on 200 test galaxies = q(theta | data without
-v_obs) x exact Gaussian likelihood of v_obs, sampled twice from different starts. Pre-registered outcome
-rule: median KS distance network vs reference below 0.1 and PSIS k below 0.7 for at least 80% of accepted
-galaxies. Results will be in `outputs/exact_check/summary.json`.
+Question: is the network's posterior the true Bayesian posterior of the simulator, so that its advantage is correct
+inference and not only its prior? Final design: a classifier two-sample test of the joint distribution (Lopez-Paz and
+Oquab 2017; Linhart et al. 2023). If the network were exact, pairs (parameters drawn from the network given the data,
+data) would be statistically identical to the simulator's (true parameters, data), and no classifier could beat 50%.
+On 20000 test galaxies never used for any choice, mean of 3 classifier runs:
+
+| Test | Held-out accuracy | Meaning |
+|---|---|---|
+| network, all 13 parameters | **0.502** | indistinguishable (chance band 0.489 to 0.511) |
+| network, slope at 0.5 kpc | **0.504** | indistinguishable |
+| positive control, 30% overconfident, all parameters | 0.678 | detected: the test has power |
+| positive control, 30% overconfident, slope | 0.574 | detected (best possible 0.585) |
+| null control, truth against truth | 0.503 | no false alarm |
+
+Result: **the network's posterior cannot be told apart from the true posterior**, at a sensitivity where a 30%
+overconfident posterior is caught easily. This closes the "is it just the prior?" question on simulated data.
+History, to state briefly in the paper: a first design (reference posterior from a learned prior and 13-D MCMC)
+was inconclusive because its helper model failed its own quality check; it was replaced before the final test
+ran, and every change is logged (protocol sec. 13 and 15). Limit: "indistinguishable" means no difference this
+classifier can detect, strong evidence but not a proof.
 
 ### 6.11 Bayes factors (protocol sec. 5.3)
 
@@ -366,6 +382,26 @@ NFW vs Burkert on 50 test galaxies: 26 to 30% undecided (|ln B| < 1), 84 to 87% 
 9 to 12% of labeled galaxies called wrongly; 6% change call between repeated runs.
 
 ---
+
+### 6.12 FIRE-2 realistic galaxies (protocol sec. 9; outputs/fire/fire_galaxies.csv)
+
+Test on hydrodynamic simulations of dwarf galaxies (gas, star formation, supernova feedback; Wetzel et al. 2023),
+whose true dark matter profile is known and which our simulator never made. Mock curves through our own
+observation model (100 per galaxy). Selected by a fixed rule (stellar mass in range, simulation resolved at
+0.5 kpc): m10q, m11b, m11q; four others excluded as unresolved.
+
+| Galaxy | True slope | Network (95% contains truth; calls) | NFW fit | Burkert fit |
+|---|---|---|---|---|
+| m10q (cusp) | 0.99 +- 0.01 | 90 / 100; never wrong, 99 undecided | always cusp, truth never inside its interval | wrong (core) in 7 |
+| m11b (cusp) | 1.05 +- 0.06 | 89 / 100; never wrong, 99 undecided | always cusp, truth inside in 31 | **wrong (core) in 73** |
+| m11q (core) | 0.24 +- 0.05 | 100 / 100; 9 core calls, never wrong | **wrong (cusp) in all 100** | core in 98 |
+
+- m11q's dark-matter-only twin has slope 1.11 +- 0.03: **feedback turned a cusp into a core**, and the network
+  finds that core from the rotation curve alone.
+- The network is never confidently wrong; each fixed-shape fit is confidently wrong on one class of galaxy.
+- Caveats: for the two cusps the network's slope is about 0.15 low and 95% coverage about 0.90 (mildly
+  overconfident); 3 galaxies make a case study, not statistics; mock velocities are the true circular velocity
+  (no gas kinematics, so non-circular motions are not tested here); spherical baryon curves.
 
 ## 7. Limitations (protocol sec. 16; state them plainly)
 
@@ -443,7 +479,7 @@ Grotesk, ink background, larger text). Regenerate with `python scripts/paper_fig
 | sparc_calls.png | core / cusp / undecided per method on SPARC | SPARC |
 | sparc_hayashi.png | our slopes against Hayashi et al. 2026 | SPARC |
 | sparc_pcore_mass.png | P(core) against stellar mass | SPARC population |
-| exact-check figure | network vs reference posterior | PENDING |
+| exact-check result | table in sec. 6.10 (a figure is optional) | done |
 
 Older per-run figures (calibration curves, SBC, TARP) are in `outputs/runs/ensemble_fm/figures` (old colours).
 

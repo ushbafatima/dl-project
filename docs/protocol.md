@@ -436,6 +436,21 @@ with known truth.
 - Claims are per galaxy ("in k of N galaxies"), no pooled statistics. Cut-off: if results are not in by the end
   of 2026-12-10, FIRE-2 becomes a stated limitation (section 16).
 
+**Outcome (2026-12-09, Kaggle CPU, 100 mocks per galaxy).** Selected by the rule: m10q, m11b, m11q. Excluded:
+m11d, m11e, m11h, m11i (power radius 0.94 to 1.32 kpc; their 0.5 kpc slopes are unresolved, e.g. m11i 1.11 around the
+stars against 0.09 around the dark matter). Per selected galaxy (truth, then the network, then the fits):
+- m10q, truth 0.99 +- 0.01 (cusp): network median 0.83, truth inside 68 / 95% in 56 / 90 of 100 mocks, calls 99
+  undecided, 1 cusp, 0 wrong; NFW always cusp but its 95% interval never contains the truth; Burkert wrong (core) in 7.
+- m11b, truth 1.05 +- 0.06 (cusp): network median 0.88, 53 / 89, 99 undecided, 1 cusp, 0 wrong; NFW always cusp,
+  95% interval contains the truth in 31; Burkert wrong (core) in 73.
+- m11q, truth 0.24 +- 0.05 (core): network median 0.35, 82 / 100, 9 core, 91 undecided, 0 wrong; NFW wrong (cusp) in
+  all 100; Burkert core in 98. Its dark-matter-only twin has slope 1.11 +- 0.03 (power radius 0.32 kpc): feedback
+  turned a cusp into a core, and the network recovers the core without being told.
+- None of the 300 mock curves is out of distribution by the SPARC flags.
+Reading: in 3 of 3 galaxies the network is never confidently wrong; each fixed-shape fit is confidently wrong on one
+class. For the two cusps the network's slopes are about 0.15 low and 95% coverage is about 0.90, mildly overconfident.
+Twins of the selected m10q and m11b: none available at this resolution (m10q's twin is a 64 GB run; m11b has none).
+
 ## 10. Data-sufficiency map
 
 Contraction of gamma(0.5 kpc): S = 1 - var_posterior / var_prior, with var_prior from the training prior
@@ -554,6 +569,13 @@ distribution of the simulator's pairs (true theta, x), so no classifier can tell
   0.585 (overlap of the two distributions), so the 0.60 power bar could never be met by the slope test.
 - Disclosure: the first-run results above (q rejected, 7 of 200 accepted, PSIS k of the rejected q) were seen
   before this design; none of them involves this test or its data.
+
+**Outcome of the joint test (2026-12-09, Kaggle T4, ensemble hashes checked, full test split 20000 galaxies,
+fingerprint 8c8679002a6b636b; null split full val, f88431fca1eaeff5).** Mean held-out accuracy of 3 classifier runs:
+joint 0.502, slope 0.504; positive controls 0.678 (joint) and 0.574 (slope, near its ceiling of 0.585); null control
+0.503; chance band 0.489 to 0.511. The test is valid (both controls detected, null within chance) and both network
+tests fall in category 1: **the network's posterior is indistinguishable from the true posterior** of the simulator,
+for all 13 parameters jointly and for gamma(0.5 kpc), at a sensitivity that detects a 30% overconfidence easily.
 
 ## 14. Targets and compute
 
