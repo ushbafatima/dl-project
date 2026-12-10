@@ -1,0 +1,22 @@
+{
+  "n_real": 100,
+  "selected": [
+    "m10q_res30",
+    "m11b_res2100",
+    "m11q_res880"
+  ],
+  "excluded": {
+    "m11d_res7100": [
+      "power radius 1.32 kpc not below 0.5"
+    ],
+    "m11e_res7100": [
+      "power radius 0.94 kpc not below 0.5"
+    ],
+    "m11h_res7100": [
+      "power radius 1.00 kpc not below 0.5"
+    ],
+    "m11i_res7100": [
+      "power radius 1.17 kpc not below 0.5"
+    ]
+  }
+}

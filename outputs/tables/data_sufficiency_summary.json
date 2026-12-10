@@ -1,0 +1,10 @@
+{
+  "var_prior": 0.2641889205960033,
+  "test_frac_constrained": 0.458,
+  "test_coverage_68_constrained": 0.7085152838427947,
+  "test_coverage_68_unconstrained": 0.6817343173431735,
+  "sparc_unflagged": 134,
+  "sparc_constrained_by_ensemble": 53,
+  "sparc_constrained_expected_from_map": 52.0,
+  "sparc_with_data_inside_0p5kpc": 54
+}

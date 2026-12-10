@@ -1,0 +1,24 @@
+{
+  "profile": "gp",
+  "priors": "FitPriors(rho_bounds=(3.0, 12.0), rs_bounds=(-1.5, 2.7), amp_bounds=(-10.0, 30.0), ml_disk=(np.float64(-0.3010299956639812), 0.2), ml_bulge=(np.float64(-0.1549019599857432), 0.2), free_ml=True, free_geometry=True)",
+  "settings": {
+    "n_walkers": 32,
+    "a": 2.0,
+    "block": 500,
+    "max_steps": 60000,
+    "tau_factor": 50.0,
+    "tau_rtol": 0.01,
+    "burn_factor": 5.0,
+    "store_every": 10,
+    "ball": 0.001
+  },
+  "n_samples": 1000,
+  "seed": 0,
+  "n_galaxies": 175,
+  "converged": 1.0,
+  "calls": {
+    "undecided": 154,
+    "cusp": 20,
+    "none": 1
+  }
+}

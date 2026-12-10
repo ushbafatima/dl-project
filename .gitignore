@@ -7,6 +7,17 @@ __pycache__/
 
 # leading slash: only the top-level folders, not src/cuspcore/data
 /data/
-/outputs/
+# outputs: keep figures, tables and summaries in git; draws (*.npz) and checkpoints (*.pt) stay out
+/outputs/*
+!/outputs/figures/
+!/outputs/tables/
+!/outputs/fire/
+!/outputs/sparc/
+!/outputs/joint_c2st/
+!/outputs/weakness/
+!/outputs/runs/
+/outputs/runs/*
+!/outputs/runs/ensemble_fm/
+/outputs/runs/ensemble_fm/slopes/
 *.pt
 *.npz

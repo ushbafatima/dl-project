@@ -1,0 +1,29 @@
+group,method,n,core,cusp,undecided,none
+all,network,175,18,3,154,0.0
+all,sensitivity (aug),175,1,1,173,0.0
+all,network m/l fixed,175,26,7,142,0.0
+all,nfw,175,0,175,0,0.0
+all,burkert,175,132,1,42,0.0
+all,gnfw,175,16,20,139,0.0
+all,gp,175,0,20,154,1.0
+all unflagged,network,134,13,1,120,0.0
+all unflagged,sensitivity (aug),134,0,0,134,0.0
+all unflagged,network m/l fixed,134,20,4,110,0.0
+all unflagged,nfw,134,0,134,0,0.0
+all unflagged,burkert,134,99,0,35,0.0
+all unflagged,gnfw,134,9,9,116,0.0
+all unflagged,gp,134,0,14,120,0.0
+science unflagged,network,119,11,0,108,0.0
+science unflagged,sensitivity (aug),119,0,0,119,0.0
+science unflagged,network m/l fixed,119,17,2,100,0.0
+science unflagged,nfw,119,0,119,0,0.0
+science unflagged,burkert,119,92,0,27,0.0
+science unflagged,gnfw,119,9,8,102,0.0
+science unflagged,gp,119,0,10,109,0.0
+flagged,network,41,5,2,34,0.0
+flagged,sensitivity (aug),41,1,1,39,0.0
+flagged,network m/l fixed,41,6,3,32,0.0
+flagged,nfw,41,0,41,0,0.0
+flagged,burkert,41,33,1,7,0.0
+flagged,gnfw,41,7,11,23,0.0
+flagged,gp,41,0,6,34,1.0

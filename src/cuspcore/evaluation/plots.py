@@ -18,15 +18,15 @@ FONT_DIR = Path(__file__).resolve().parents[3] / "assets" / "fonts"
 for _font in sorted(FONT_DIR.glob("*.ttf")):
     font_manager.fontManager.addfont(str(_font))
 
-# the project palette (user's choice): ink, deep purple, indigo, lavender, cream. series use it and tints of it,
-# with markers or line styles where many series must stay apart.
-SPACE = {"ink": "#24201A", "purple": "#3F2548", "indigo": "#35369C", "lavender": "#7C679E", "cream": "#C8C793"}
-PALETTE = ["#35369C", "#7C679E", "#3F2548", "#8A8853", "#6E70C9", "#24201A", "#A898C4", "#B5B37A"]
-DARK_PALETTE = ["#9C9EF0", "#C8C793", "#B7A6D6", "#E8E6C8", "#7C7FD9", "#D9CCEB", "#A3A15E", "#F4F3E6"]
+# the project palette (user's choice), exactly these five and white; softer shades only as transparency of
+# one of them, never a new hue and never a gradient. markers or line styles keep many series apart.
+SPACE = {"ink": "#23201B", "violet": "#3F2646", "blue": "#34369B", "lavender": "#7C67A0", "sage": "#C8C693"}
+PALETTE = [SPACE["blue"], SPACE["lavender"], SPACE["violet"], SPACE["ink"], SPACE["sage"]]
+DARK_PALETTE = [SPACE["sage"], SPACE["lavender"], SPACE["blue"]]  # violet and ink vanish on the dark background
 INK = SPACE["ink"]
-MUTED = "#8a8a8a"
+MUTED = SPACE["ink"] + "99"  # ink at 60%
 
-FAMILY_COLORS = {fam: PALETTE[i] for i, fam in enumerate(Family)}
+FAMILY_COLORS = {fam: PALETTE[i % len(PALETTE)] for i, fam in enumerate(Family)}
 FAMILY_LABELS = {
     Family.RANDOM_SPLINE: "Random spline", Family.NFW: "NFW", Family.EINASTO: "Einasto",
     Family.BURKERT: "Burkert", Family.PSEUDO_ISOTHERMAL: "Pseudo-isothermal",
@@ -35,10 +35,12 @@ FAMILY_LABELS = {
 COMPONENT_COLORS = {"halo": PALETTE[0], "disk": PALETTE[1], "gas": PALETTE[2], "bulge": PALETTE[3], "total": INK}
 
 
-def space_cmap():
-    """sequential map in the project palette, light (cream) to dark (deep purple), for paper heatmaps."""
-    from matplotlib.colors import LinearSegmentedColormap
-    return LinearSegmentedColormap.from_list("space", ["#F4F3E6", SPACE["cream"], SPACE["lavender"], SPACE["indigo"], SPACE["purple"]])
+def space_steps(mode: str = "light"):
+    """four discrete steps for heatmaps of a 0 to 1 fraction, no gradient: (colormap, norm, text color per step)."""
+    from matplotlib.colors import BoundaryNorm, ListedColormap
+    order = ["sage", "lavender", "blue", "violet"] if mode == "light" else ["violet", "blue", "lavender", "sage"]
+    text = [SPACE["ink"] if k in ("sage", "lavender") else SPACE["sage"] for k in order]
+    return ListedColormap([SPACE[k] for k in order]), BoundaryNorm([0, 0.25, 0.5, 0.75, 1.0], 4), text
 
 
 # text scale: the paper prints figures at about column width, slides are read from across a room
@@ -49,7 +51,8 @@ def apply_style(mode: str = "light") -> None:
     """light for the paper (journal serif, white background), dark for slides and the app (clean sans,
     larger text, ink background)."""
     dark = mode == "dark"
-    bg, ink, muted, grid = ("#24201A", "#EDEBD7", "#9a978a", "#3a352d") if dark else ("white", INK, MUTED, "#e6e6e6")
+    bg, ink, muted, grid = ((SPACE["ink"], SPACE["sage"], SPACE["sage"] + "99", SPACE["violet"]) if dark else
+                            ("white", INK, MUTED, SPACE["sage"] + "66"))
     s = FONT_SCALE[mode]
     fonts = ({"font.family": "sans-serif", "font.sans-serif": ["Space Grotesk", "Segoe UI", "Arial", "DejaVu Sans"],
               "mathtext.fontset": "dejavusans"} if dark else

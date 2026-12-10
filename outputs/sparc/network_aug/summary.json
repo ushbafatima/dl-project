@@ -1,0 +1,90 @@
+{
+  "runs": [
+    "outputs/val_eval/transformer_flow_matching_full_aug"
+  ],
+  "n_samples_per_run": 1000,
+  "var_prior_gamma": 0.26418892059594534,
+  "rules": {
+    "call_prob": 0.95,
+    "constrained_s": 0.75,
+    "ppc_flag_p": 0.01,
+    "science": "quality <= 2 and inclination >= 30.0"
+  },
+  "flag_reasons": {
+    "n_points": 0,
+    "first_radius": 0,
+    "last_radius": 0,
+    "v_max": 0,
+    "median_rel_err": 0,
+    "inc_err": 0,
+    "rel_dist_err": 0,
+    "inclination": 7,
+    "ppc": 40
+  },
+  "all": {
+    "n": 175,
+    "used": {
+      "n": 128,
+      "calls": {
+        "core": 0,
+        "cusp": 0,
+        "undecided": 128
+      },
+      "constrained": 22,
+      "constrained_calls": {
+        "core": 0,
+        "cusp": 0,
+        "undecided": 22
+      },
+      "with_data_inside_0p5kpc": 53
+    },
+    "flagged": {
+      "n": 47,
+      "calls": {
+        "core": 1,
+        "cusp": 1,
+        "undecided": 45
+      },
+      "constrained": 7,
+      "constrained_calls": {
+        "core": 1,
+        "cusp": 0,
+        "undecided": 6
+      },
+      "with_data_inside_0p5kpc": 18
+    }
+  },
+  "science": {
+    "n": 153,
+    "used": {
+      "n": 113,
+      "calls": {
+        "core": 0,
+        "cusp": 0,
+        "undecided": 113
+      },
+      "constrained": 21,
+      "constrained_calls": {
+        "core": 0,
+        "cusp": 0,
+        "undecided": 21
+      },
+      "with_data_inside_0p5kpc": 45
+    },
+    "flagged": {
+      "n": 40,
+      "calls": {
+        "core": 1,
+        "cusp": 1,
+        "undecided": 38
+      },
+      "constrained": 7,
+      "constrained_calls": {
+        "core": 1,
+        "cusp": 0,
+        "undecided": 6
+      },
+      "with_data_inside_0p5kpc": 17
+    }
+  }
+}

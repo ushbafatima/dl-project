@@ -1,0 +1,24 @@
+{
+  "n": 20000,
+  "fingerprints": {
+    "tested_split_test": "8c8679002a6b636b",
+    "null_split_val": "f88431fca1eaeff5"
+  },
+  "accuracy": {
+    "joint": 0.5021499991416931,
+    "slope": 0.5041166742642721,
+    "positive_control_joint": 0.6777333418528239,
+    "positive_control_slope": 0.5742500027020773,
+    "null_control": 0.5030666490395864
+  },
+  "chance_band": [
+    0.48939339828220174,
+    0.5106066017177983
+  ],
+  "test_valid": true,
+  "categories": {
+    "joint": 1,
+    "slope": 1
+  },
+  "outcome": "indistinguishable"
+}

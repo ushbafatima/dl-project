@@ -1,0 +1,17 @@
+{
+  "name": "m11i_res7100",
+  "h": 0.68,
+  "a": 1.0,
+  "stellar_mass": 1021223808.0,
+  "gas_mass": 1614612608.0,
+  "dm_mass": 18170308608.0,
+  "lowres_dm_mass": 0.0,
+  "half_mass_radius": 3.745527907956958,
+  "power_radius": 1.165703393418295,
+  "slope_05": 1.1056650237419399,
+  "slope_05_err": 0.24954780669749085,
+  "slope_05_dm_centre": 0.0886740687106986,
+  "slope_05_dm_centre_err": 0.28315514270383835,
+  "centre_offset_kpc": 0.41877971943842934,
+  "n_dm_inside_0p7": 425
+}

@@ -1,0 +1,15 @@
+name,network,other,other_call,constrained
+CamB,core,nfw,cusp,True
+D631-7,core,nfw,cusp,True
+DDO154,core,nfw,cusp,True
+ESO079-G014,core,nfw,cusp,True
+F568-3,core,nfw,cusp,True
+F571-8,core,nfw,cusp,True
+NGC0055,core,nfw,cusp,True
+NGC3109,core,nfw,cusp,True
+NGC3917,core,nfw,cusp,True
+UGC05986,core,nfw,cusp,True
+UGC08837,core,nfw,cusp,True
+D631-7,core,gp,cusp,True
+ESO079-G014,core,gp,cusp,True
+F568-3,core,gp,cusp,True

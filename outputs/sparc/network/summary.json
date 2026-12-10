@@ -1,0 +1,92 @@
+{
+  "runs": [
+    "outputs/val_eval/transformer_flow_matching_full",
+    "outputs/val_eval/transformer_flow_matching_full_seed1",
+    "outputs/val_eval/transformer_flow_matching_full_seed2"
+  ],
+  "n_samples_per_run": 334,
+  "var_prior_gamma": 0.26418892059594534,
+  "rules": {
+    "call_prob": 0.95,
+    "constrained_s": 0.75,
+    "ppc_flag_p": 0.01,
+    "science": "quality <= 2 and inclination >= 30.0"
+  },
+  "flag_reasons": {
+    "n_points": 0,
+    "first_radius": 0,
+    "last_radius": 0,
+    "v_max": 0,
+    "median_rel_err": 0,
+    "inc_err": 0,
+    "rel_dist_err": 0,
+    "inclination": 7,
+    "ppc": 34
+  },
+  "all": {
+    "n": 175,
+    "used": {
+      "n": 134,
+      "calls": {
+        "core": 13,
+        "cusp": 1,
+        "undecided": 120
+      },
+      "constrained": 53,
+      "constrained_calls": {
+        "core": 13,
+        "cusp": 0,
+        "undecided": 40
+      },
+      "with_data_inside_0p5kpc": 54
+    },
+    "flagged": {
+      "n": 41,
+      "calls": {
+        "core": 5,
+        "cusp": 2,
+        "undecided": 34
+      },
+      "constrained": 11,
+      "constrained_calls": {
+        "core": 5,
+        "cusp": 2,
+        "undecided": 4
+      },
+      "with_data_inside_0p5kpc": 17
+    }
+  },
+  "science": {
+    "n": 153,
+    "used": {
+      "n": 119,
+      "calls": {
+        "core": 11,
+        "cusp": 0,
+        "undecided": 108
+      },
+      "constrained": 47,
+      "constrained_calls": {
+        "core": 11,
+        "cusp": 0,
+        "undecided": 36
+      },
+      "with_data_inside_0p5kpc": 46
+    },
+    "flagged": {
+      "n": 34,
+      "calls": {
+        "core": 5,
+        "cusp": 2,
+        "undecided": 27
+      },
+      "constrained": 10,
+      "constrained_calls": {
+        "core": 5,
+        "cusp": 2,
+        "undecided": 3
+      },
+      "with_data_inside_0p5kpc": 16
+    }
+  }
+}

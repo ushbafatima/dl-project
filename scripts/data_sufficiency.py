@@ -27,7 +27,7 @@ from cuspcore.constants import CLASSIFY_RADIUS_KPC  # noqa: E402
 from cuspcore.data.sparc import load_sparc, to_split  # noqa: E402
 from cuspcore.data.store import load_split  # noqa: E402
 from cuspcore.evaluation.posterior_metrics import inner_slope  # noqa: E402
-from cuspcore.evaluation.plots import SPACE, apply_style, space_cmap  # noqa: E402
+from cuspcore.evaluation.plots import apply_style, space_steps  # noqa: E402
 from cuspcore.simulator.simulate import SimConfig  # noqa: E402
 from cuspcore.simulator.theta import THETA_NAMES  # noqa: E402
 
@@ -123,11 +123,11 @@ def main() -> None:
     for _, c in cells.iterrows():
         grid[int(c.by), int(c.bx)] = c.frac_constrained
     fig, ax = plt.subplots(figsize=(4.6, 3.9))
-    im = ax.imshow(grid, origin="lower", cmap=space_cmap(), vmin=0, vmax=1)
+    cmap, norm, text = space_steps()
+    im = ax.imshow(grid, origin="lower", cmap=cmap, norm=norm)
     for _, c in cells.iterrows():
-        dark = c.frac_constrained > 0.55
         ax.text(c.bx, c.by, f"{c.frac_constrained:.2f}\ncov {c.coverage_68:.2f}\nSPARC {c.n_sparc_unflagged}",
-                ha="center", va="center", fontsize=6.5, color="white" if dark else SPACE["ink"])
+                ha="center", va="center", fontsize=6.5, color=text[min(int(c.frac_constrained * 4), 3)])
     ax.set_xticks(np.arange(N_BINS + 1) - 0.5, [f"{e:.2g}" for e in ex])
     ax.set_yticks(np.arange(N_BINS + 1) - 0.5, [f"{e:.2g}" for e in ey])
     ax.set_xlabel("innermost radius / 0.5 kpc (test quantile bins)")

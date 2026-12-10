@@ -21,7 +21,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from cuspcore.constants import CORE_MAX_SLOPE, CUSP_MIN_SLOPE  # noqa: E402
 from cuspcore.evaluation.bootstrap import bootstrap, load_any  # noqa: E402
-from cuspcore.evaluation.plots import DARK_PALETTE, FONT_SCALE, PALETTE, apply_style, space_cmap  # noqa: E402
+from cuspcore.evaluation.plots import FONT_SCALE, SPACE, apply_style, space_steps  # noqa: E402
 
 TABLES = ROOT / "outputs" / "tables"
 SHIFTS = ["test", "test_shift_ml", "test_shift_mass", "test_shift_errors", "test_shift_cores", "test_shift_cusps",
@@ -47,10 +47,17 @@ def fs(points: float) -> float:
 
 
 def roles(mode: str) -> dict:
-    p = DARK_PALETTE if mode == "dark" else PALETTE
-    ink = "#EDEBD7" if mode == "dark" else "#24201A"
-    return {"main": p[0], "second": p[1], "third": p[2], "fourth": p[3], "ink": ink,
-            "muted": "#9a978a" if mode == "dark" else "#8a8a8a", "fill": "#4a4436" if mode == "dark" else "#EFEEDD"}
+    """every colour a figure uses, all from the five-colour palette (sec. plots.SPACE); alpha suffixes only soften."""
+    k = SPACE
+    if mode == "dark":  # carbon black background: violet only as a fill, ink only as the background
+        return {"main": k["sage"], "second": k["lavender"], "third": k["blue"], "fourth": k["lavender"],
+                "core": k["blue"], "undecided": k["sage"] + "73", "cusp": k["lavender"], "on_core": k["sage"],
+                "on_undecided": k["sage"], "on_cusp": k["ink"], "ink": k["sage"], "muted": k["sage"] + "99",
+                "fill": k["violet"], "box": k["violet"], "mode": mode}
+    return {"main": k["blue"], "second": k["lavender"], "third": k["violet"], "fourth": k["ink"],
+            "core": k["blue"], "undecided": k["sage"], "cusp": k["violet"], "on_core": k["sage"],
+            "on_undecided": k["ink"], "on_cusp": k["sage"], "ink": k["ink"], "muted": k["ink"] + "99",
+            "fill": k["sage"] + "66", "box": k["sage"] + "33", "mode": mode}
 
 
 def fig_comparison(plt, c, out):
@@ -76,10 +83,10 @@ def fig_overconfidence(plt, c, out):
     t = pd.read_csv(TABLES / "overconfidence.csv")
     fig, ax = plt.subplots(figsize=size(4.8, 3.2))
     steps = ["1 laplace, nuisances fixed", "2 mcmc, distance and inclination fixed", "3 mcmc, everything marginalized"]
-    for (prof, col, mk) in (("nfw", c["third"], "v"), ("burkert", c["fourth"], "s"), ("gnfw", c["second"], "o")):
+    for (prof, col, mk, ls) in (("nfw", c["third"], "v", ":"), ("burkert", c["fourth"], "s", "--"), ("gnfw", c["second"], "o", "-")):
         rows = [t[(t.profile == prof) & (t.step == s)].iloc[0] for s in steps]
         ax.errorbar(range(3), [r.coverage_68 for r in rows], yerr=[[r.coverage_68 - r.coverage_68_lo for r in rows],
-                    [r.coverage_68_hi - r.coverage_68 for r in rows]], color=col, marker=mk, capsize=2, label={"nfw": "NFW", "burkert": "Burkert", "gnfw": "gNFW"}[prof])
+                    [r.coverage_68_hi - r.coverage_68 for r in rows]], color=col, marker=mk, ls=ls, capsize=2, label={"nfw": "NFW", "burkert": "Burkert", "gnfw": "gNFW"}[prof])
     for name, col, ls in (("5 network (ensemble)", c["main"], "-"), ("4 gp", c["muted"], ":")):
         v = t[t.step == name].iloc[0].coverage_68
         ax.axhline(v, color=col, ls=ls, lw=1.4, label="network" if "network" in name else "GP")
@@ -121,17 +128,16 @@ def fig_sparc_calls(plt, c, out):
     for y, m in enumerate(order[::-1]):
         r = t[t.method == m].iloc[0]
         left = 0
-        for key, col in (("core", c["main"]), ("undecided", c["fill"]), ("cusp", c["third"])):
-            ax.barh(y, r[key], left=left, color=col, edgecolor=c["muted"], lw=0.4)
+        for key in ("core", "undecided", "cusp"):
+            ax.barh(y, r[key], left=left, color=c[key], edgecolor=c["muted"], lw=0.4)
             if r[key] >= 6:
-                ax.text(left + r[key] / 2, y, int(r[key]), ha="center", va="center", fontsize=fs(7),
-                        color=c["ink"] if key == "undecided" else "white")
+                ax.text(left + r[key] / 2, y, int(r[key]), ha="center", va="center", fontsize=fs(7), color=c[f"on_{key}"])
             left += r[key]
     ax.set_yticks(range(len(order)), [labels[m] for m in order[::-1]])
     ax.set_xlabel("SPARC galaxies (119 unflagged, quality 1 to 2, inclination >= 30 deg)")
     from matplotlib.patches import Patch
-    ax.legend(handles=[Patch(color=c["main"], label="core"), Patch(color=c["fill"], label="undecided"),
-                       Patch(color=c["third"], label="cusp")], ncol=3, fontsize=fs(7.5), loc="upper center", bbox_to_anchor=(0.5, 1.16))
+    ax.legend(handles=[Patch(color=c["core"], label="core"), Patch(color=c["undecided"], label="undecided"),
+                       Patch(color=c["cusp"], label="cusp")], ncol=3, fontsize=fs(7.5), loc="upper center", bbox_to_anchor=(0.5, 1.16))
     ax.grid(False)
     fig.savefig(out / "sparc_calls.png")
 
@@ -181,17 +187,18 @@ def fig_sufficiency(plt, c, out):
     for _, r in cells.iterrows():
         grid[int(r.by), int(r.bx)] = r.frac_constrained
     fig, ax = plt.subplots(figsize=size(4.6, 3.9))
-    im = ax.imshow(grid, origin="lower", cmap=space_cmap(), vmin=0, vmax=1)
+    cmap, norm, text = space_steps(c["mode"])
+    im = ax.imshow(grid, origin="lower", cmap=cmap, norm=norm)
     for _, r in cells.iterrows():
         ax.text(r.bx, r.by, f"{r.frac_constrained:.2f}\ncov {r.coverage_68:.2f}\nSPARC {r.n_sparc_unflagged}",
-                ha="center", va="center", fontsize=fs(6.5), color="white" if r.frac_constrained > 0.55 else "#24201A")
+                ha="center", va="center", fontsize=fs(6.5), color=text[min(int(r.frac_constrained * 4), 3)])
     xe = sorted(set([float(s.split("-")[0]) for s in cells.bin_inner_radius]) | {float(cells.bin_inner_radius.iloc[-1].split("-")[1])})
     ax.set_xticks(np.arange(n + 1) - 0.5, [f"{e:.2g}" for e in xe])
     ax.set_yticks(np.arange(n + 1) - 0.5, ["", "0.13", "0.33", "0.68", ""])
     ax.set_xlabel("innermost radius / 0.5 kpc")
     ax.set_ylabel("baryon fraction at the innermost point")
     ax.grid(False)
-    fig.colorbar(im, ax=ax, label="fraction constrained (S >= 0.75)")
+    fig.colorbar(im, ax=ax, label="fraction constrained (S >= 0.75)", ticks=[0, 0.25, 0.5, 0.75, 1.0])
     fig.savefig(out / "data_sufficiency.png")
 
 
@@ -208,12 +215,11 @@ def fig_pipeline(plt, c, out):
     ax.set_ylim(0.1, 2.5)
     ax.axis("off")
     w, gap = 1.66, 0.38
-    face = "#3a352d" if c["ink"] != "#24201A" else "#F4F3E6"
     for i, (title, text) in enumerate(steps):
         x = 0.1 + i * (w + gap)
         edge = c["main"] if i in (2, 3) else c["second"]
         ax.add_patch(FancyBboxPatch((x, 0.75), w, 1.55, boxstyle="round,pad=0.02,rounding_size=0.12",
-                                    facecolor=face, edgecolor=edge, lw=1.6))
+                                    facecolor=c["box"], edgecolor=edge, lw=1.6))
         ax.text(x + w / 2, 2.05, title, ha="center", va="center", fontsize=fs(9.5), fontweight="bold", color=edge)
         ax.text(x + w / 2, 1.35, text, ha="center", va="center", fontsize=fs(7.2), color=c["ink"], linespacing=1.35)
         if i < len(steps) - 1:
@@ -231,12 +237,12 @@ def fig_fire(plt, c, out):
     from cuspcore.evaluation.calls import slope_calls
     fire = ROOT / "outputs" / "fire"
     t = pd.read_csv(fire / "fire_galaxies.csv").set_index("galaxy")
-    call_col = {"core": c["main"], "undecided": c["muted"], "cusp": c["third"]}
+    call_col = {k: c[k] for k in ("core", "undecided", "cusp")}
     fig, axes = plt.subplots(1, 3, figsize=size(8.4, 3.6), sharey=True)
     for ax, (key, short) in zip(axes, FIRE_GALAXIES):
         fits = np.load(fire / f"{key}_fits.npz")
         methods = (("network", np.load(fire / f"{key}_draws.npz")["slopes"]), ("NFW fit", fits["nfw"]), ("Burkert fit", fits["burkert"]))
-        ax.axvspan(CORE_MAX_SLOPE, CUSP_MIN_SLOPE, color=c["fill"], lw=0)  # neither core nor cusp
+        ax.axvspan(CORE_MAX_SLOPE, CUSP_MIN_SLOPE, color=c["second"] + "26", lw=0)  # neither core nor cusp
         truth, err = t.loc[key, "truth_slope_05"], t.loc[key, "truth_err"]
         ax.axvspan(truth - err, truth + err, color=c["ink"], alpha=0.15, lw=0)
         ax.axvline(truth, color=c["ink"], lw=1.1)
@@ -249,8 +255,8 @@ def fig_fire(plt, c, out):
                 ax.plot([lo[k], hi[k]], [y, y], color=call_col[calls[k]], lw=0.9, solid_capstyle="butt")
         if not np.isnan(t.loc[key, "dmo_twin_slope_05"]):
             tw = t.loc[key, "dmo_twin_slope_05"]
-            ax.axvline(tw, color=c["fourth"], ls="--", lw=1.0)
-            ax.text(tw + 0.04, 5, f"same halo,\nno feedback\n({tw:.2f})", fontsize=fs(6.5), color=c["fourth"], va="bottom")
+            ax.axvline(tw, color=c["ink"], ls="--", lw=1.0)
+            ax.text(tw + 0.04, 5, f"same halo,\nno feedback\n({tw:.2f})", fontsize=fs(6.5), color=c["ink"], va="bottom")
         ax.set_xlim(-0.1, 1.9)
         ax.set_ylim(-8, 350)
         ax.set_title(f"{short}  (true slope {truth:.2f})")

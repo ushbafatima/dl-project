@@ -11,7 +11,7 @@ slope at 0.5 kpc with calibrated uncertainty.
 ## Main results
 
 All numbers below come from scripts that write them to files (paths in `docs/paper_brief.md`), with bootstrap
-95% intervals. Every decision rule was written down before the result it governs (`docs/protocol.md`).
+95% intervals. The figures, tables and summary files are in `outputs/` in this repository. Every decision rule was written down before the result it governs (`docs/protocol.md`).
 
 - **Calibrated:** on 2000 held-out simulated galaxies the 68% / 95% intervals of the slope contain the truth
   69.4% / 95.2% of the time, and stay calibrated when the network's own prior is wrong (5 prior-shift tests)
@@ -19,6 +19,10 @@ All numbers below come from scripts that write them to files (paths in `docs/pap
 - **Better than standard fits:** significantly better coverage and error than MCMC fits of NFW, Burkert and a
   free-slope gNFW (given the true nuisance priors) and a Gaussian process, on the same galaxies. The fits'
   overconfidence comes mainly from the assumed shape; fixing M/L adds to it.
+- **Indistinguishable from the exact posterior:** a classifier cannot tell the network's draws from the true
+  parameters (accuracy 0.502, chance band 0.489 to 0.511) but easily catches a 30% overconfident posterior.
+- **Realistic galaxies (FIRE-2):** on mock curves of 3 hydrodynamic dwarfs the network is never confidently
+  wrong and recovers a core made by feedback, while NFW and Burkert fits are each confidently wrong on one.
 - **Where the data can decide:** with data inside 0.5 kpc and a dark-matter-dominated centre, 92% of galaxies
   are constrained; with the first point beyond about 1.2 kpc, 10 to 17%.
 - **SPARC (175 real galaxies):** most cannot be decided; the confident calls are cores, with zero
@@ -36,9 +40,10 @@ All numbers below come from scripts that write them to files (paths in `docs/pap
 | `scripts/` | every experiment and table (see below) |
 | `configs/` | dataset and experiment configs |
 | `docs/protocol.md` | the analysis protocol: pre-registered rules, outcomes, deviations log, limitations |
-| `docs/paper_brief.md` | everything needed to write the paper, with every number and its source file |
+| `docs/paper_brief.md` | everything needed to write the paper and the slides: every number with its source file, literature, figure list, slide plan |
 | `app/` | live demo app (see below) |
-| `tests/` | 75 automated tests (`pytest`) |
+| `outputs/` | figures (light for the paper, dark for slides), result tables and summaries |
+| `tests/` | 84 automated tests (`pytest`) |
 
 ## Setup
 
@@ -76,7 +81,8 @@ test_exact `c23cc76ea630d0b1`, test_inner_bias `110f51b4a1f7cb4d`, test_noncircu
 | Data-sufficiency map | `python scripts/data_sufficiency.py` | `outputs/tables/data_sufficiency*.csv` |
 | GP by inner data | `python scripts/gp_inner_split.py` | `outputs/tables/gp_inner_split.csv` |
 | SPARC: network, baselines, comparisons | `python scripts/sparc_network.py --runs <3 run dirs>`, `scripts/sparc_baselines.py`, `scripts/download_hayashi.py`, `scripts/sparc_compare.py` | `outputs/sparc/`, `outputs/tables/sparc_*` |
-| Exact-posterior check | `python scripts/exact_check.py --q <q run> --runs <3 run dirs>` | `outputs/exact_check/summary.json` |
+| Exact-posterior check (joint classifier test) | `python scripts/joint_c2st.py --runs <3 run dirs> --data-dir data/sims/full` | `outputs/joint_c2st/summary.json` |
+| FIRE-2: profiles from the particles, then the model on mocks | `python scripts/fire_profiles.py --out outputs/fire`, then `python scripts/fire_check.py --runs <3 run dirs>` | `outputs/fire/` |
 | Paper and slide figures | `python scripts/paper_figures.py --mode light` (or `dark`) | `outputs/figures/light`, `dark` |
 
 Training and the long runs used free Kaggle and Colab resources. `scripts/kaggle_run.py` pushes any of the
@@ -84,7 +90,7 @@ above as a Kaggle job (`push --task <name>` or `push --data full --experiments <
 `fetch`es the outputs; the task names are listed in the `TASKS` table at the top of that script.
 
 Final checkpoints (sha256, first 16 hex): seed 0 `e70b8eeea058c390`, seed 1 `c59529f8c5a5fe0c`, seed 2
-`c660c1b6798363b8`. They are included in `app/models/` (branch `feature/app`).
+`c660c1b6798363b8`. They are included in `app/models/`.
 
 ## Live demo app
 

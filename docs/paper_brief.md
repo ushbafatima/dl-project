@@ -1,16 +1,17 @@
 # Paper brief: neural posterior inference of cusp and core profiles from galaxy rotation curves
 
-Everything needed to write the paper in one place: the story, the methods, every design decision with its
-reason, every result with its uncertainty and source file, the limitations and the literature.
-`docs/protocol.md` remains the dated, authoritative record; this brief summarizes it for writing.
-Numbers here are copied from the result files named next to them. If a number in the paper ever differs
-from the file, the file is right.
+Everything needed to write the paper and build the presentation in one place: the story, the methods, every
+design decision with its reason, every result with its uncertainty and source file, the limitations, the
+literature, the figures and a slide plan. `docs/protocol.md` remains the dated, authoritative record; this brief
+summarizes it for writing. Numbers here are copied from the result files named next to them. If a number in the
+paper ever differs from the file, the file is right.
 
-Status: 2026-12-09. All results are in.
+Status: 2026-12-10. Final. All results are in, all five related-work papers are verified as published, and the
+figures, tables and summary files are in the repository under `outputs/` (sec. 10).
 
 ---
 
-## 1. The story in five sentences
+## 1. The story in six sentences
 
 1. Whether dark matter halos have cusps (density slope near 1 at the centre) or cores (near 0) is usually
    decided by fitting one assumed profile (NFW, Burkert) to a rotation curve, and the answer is then largely
@@ -20,10 +21,13 @@ Status: 2026-12-09. All results are in.
    at 0.5 kpc with calibrated uncertainty.
 3. On held-out simulations it is calibrated (68 / 95% intervals contain the truth 69 / 95% of the time),
    stays calibrated when its own prior is wrong, and beats carefully calibrated MCMC fits of NFW, Burkert and
-   generalized NFW and a Gaussian process, whose overconfidence we decompose into its sources.
-4. A data-sufficiency map shows where rotation curves can decide the slope at all: almost always with points
+   generalized NFW and a Gaussian process, whose overconfidence we decompose into its sources. A classifier
+   test cannot tell its posterior apart from the exact Bayesian posterior.
+4. On realistic FIRE-2 hydrodynamic dwarfs it is never confidently wrong and recovers a core that feedback
+   made, where NFW and Burkert fits are each confidently wrong on one kind of galaxy.
+5. A data-sufficiency map shows where rotation curves can decide the slope at all: almost always with points
    inside 0.5 kpc and a dark-matter-dominated centre, rarely otherwise.
-5. On the 175 SPARC galaxies, most cannot be decided; the few confident calls are cores, agree with an
+6. On the 175 SPARC galaxies, most cannot be decided; the few confident calls are cores, agree with an
    independent 2026 analysis (Hayashi et al.) with zero contradictions, but depend on the circular-orbit
    assumption, while fixed-shape fits return whatever shape they assume.
 
@@ -56,9 +60,14 @@ the full profile shape for unseen families, any claim at radii other than 0.5 kp
 3. Method: network, training, selection, ensemble (sec. 4.2 to 4.4).
 4. Baselines and evaluation protocol (sec. 4.5, 4.6), pre-registration (sec. 5).
 5. Results on simulations: calibration, comparison, overconfidence decomposition, robustness, exact check.
-6. Data sufficiency.
-7. SPARC: calls, sensitivity, external comparison, population trend.
-8. Limitations, conclusion.
+6. Realistic galaxies: FIRE-2 (sec. 6.12).
+7. Data sufficiency.
+8. SPARC: calls, sensitivity, external comparison, population trend.
+9. Limitations, conclusion.
+
+Page budget if the venue is 8 pages: introduction and related work 1.25, data and method 1.75, simulation
+results 2, FIRE-2 0.5, data sufficiency 0.5, SPARC 1.25, limitations and conclusion 0.75. Put the full
+baseline tables (sec. 6.2 for all splits), SBC and TARP plots and the deviations log in an appendix.
 
 ---
 
@@ -195,7 +204,8 @@ dated deviations log. This is a selling point; say so in the paper.
 | GP physical condition | a density cannot rise outward (isotropic or radially biased orbits); every other method has it built in |
 | GP centre pseudo-observation tried and **not** used | it barely changed the slope (2.15 to 2.08) in a test; the GP's weakness without inner data is reported instead |
 | Literature comparisons only with 2025+ peer-reviewed work | instructor's requirement; Li et al. 2020 catalog comparison dropped, Hayashi et al. 2026 used |
-| Exact-posterior check with a conditional prior | in the simulator the halo prior depends on the baryons, errors and radii, so an unconditional prior would test the wrong posterior |
+| Exact-posterior check as a joint classifier test | needs no reference posterior: if the network is exact, (network draw, data) and (truth, data) have the same distribution. Split by galaxy so no galaxy is in both halves; positive and null controls show the test has power and no false alarms |
+| FIRE-2 as a fixed-truth test | coverage on simulations is an average over the prior (Alokda et al. 2026); 100 mocks of one real-looking galaxy test the posterior at a single fixed truth |
 | No retraining after seeing test results | would be tuning on the test set |
 
 Deviations log (protocol sec. 15), each dated with its reason: MCMC amplitude parametrization; batched
@@ -419,42 +429,54 @@ observation model (100 per galaxy). Selected by a fixed rule (stellar mass in ra
 - Baselines use flat halo priors (as published fits do) while the network learns the simulator's halo prior;
   the prior-shift sets and the exact-posterior check address this.
 - Two baseline calibration near-misses (Burkert amplitude, gNFW convergence 94.8%), reported as is.
-- FIRE-2 hydrodynamical test not run (needs a new dependency); a possible future test with known truth.
+- FIRE-2 is 3 galaxies (a case study), with spherical baryon curves and no gas kinematics in the mocks; for the
+  two cusps the network runs about 0.15 low with 95% coverage about 0.90.
+- The exact-posterior check shows no difference a classifier can detect; strong evidence, not a proof.
 
 ---
 
 ## 8. Literature (rule: related work from 2025+ peer-reviewed papers; older only for data and tools)
 
-Verified published:
-- **Hayashi, Kaneda, Mori, Shinozaki 2026, PASJ 78, 745 to 763, doi 10.1093/pasj/psag016** (arXiv 2507.22155):
-  Bayesian SPARC fits with a free inner slope (generalized Hernquist profile), 115 galaxies, cusp-to-core
-  transition across mass. Our external comparison.
-- **Williams, Hjorth, Skillman 2025, JCAP 08, 052, doi 10.1088/1475-7516/2025/08/052**: DARKexp fits to 96
-  SPARC galaxies, 56 cored. Population comparison.
-- **Dado, Oman et al. 2026, MNRAS 547, doi 10.1093/mnras/stag356** (arXiv 2512.11033): non-equilibrium gas
-  motions mimic cores in the inner few kpc. Supports our non-circular limitation.
+Instructor's requirement: about five related-work papers, all published in peer-reviewed journals, 2025 or
+later. These five are checked on Crossref (2026-12-10: journal article, volume, pages, DOI all resolve). Cite
+exactly these as related work.
 
-Data and tools (cite as such): SPARC (Lelli, McGaugh, Schombert 2016); emcee (Foreman-Mackey et al. 2013);
-dynesty; flow matching (Lipman et al.), neural spline flows (Durkan et al.), set transformer (Lee et al. 2019);
-SBC (Talts et al.), TARP (Lemos et al.), PSIS (Vehtari et al.); Moster et al. and Dutton and Maccio relations.
+| # | Paper | What they did | How it relates to us |
+|---|---|---|---|
+| 1 | **Hayashi, Kaneda, Mori, Shinozaki 2026**, PASJ 78, 745 to 763, doi 10.1093/pasj/psag016 | Bayesian fits of SPARC with a free inner slope (generalized Hernquist), 115 galaxies; cusp-to-core transition with mass | our external comparison (sec. 6.7, figure sparc_hayashi): 0 opposite calls, their slope inside our 95% interval for all 33 unflagged constrained galaxies |
+| 2 | **Williams, Hjorth, Skillman 2025**, JCAP 2025(08), 052, doi 10.1088/1475-7516/2025/08/052 | DARKexp fits to 96 SPARC galaxies, 56 cored, no undecided class | population comparison (sec. 6.7): same direction (cores), but most of their galaxies are undecidable with calibrated uncertainty |
+| 3 | **Mancera Pina, Read, Sarrato-Alos, Muni 2026**, A&A 716, A4, doi 10.1051/0004-6361/202662621 | inner dark matter of 48 gas-rich discs and 8 Milky Way satellites; both cusps and cores across stellar mass; cores energetically consistent with feedback; agreement with NIHAO, FIRE-2 and EDGE | the current observational picture we test against: diversity, no systematic tension, feedback cores. Our FIRE-2 m11q result (feedback turns slope 1.11 into 0.24, and the network recovers it) is the same physics seen from the inference side |
+| 4 | **Dado, Oman et al. 2026**, MNRAS 547, doi 10.1093/mnras/stag356 | non-equilibrium gas motions in dwarfs bias rotation curves in the inner few kpc and can mimic cores | why non-circular motions are our main limitation, and why none of our SPARC core calls survives the sensitivity model |
+| 5 | **Alokda, Porciani, Eggemeier 2026**, A&A 714, A66, doi 10.1051/0004-6361/202660668 | coverage tests of simulation-based inference check calibration only on average over the prior, not at a fixed true parameter | motivates our two tests beyond coverage: the joint classifier test (sec. 6.10) and FIRE-2, 100 mocks at one fixed truth (sec. 6.12) |
 
-Not used, with reason (write this in the related-work section if asked): Shinozaki et al. 2026 (arXiv
-2601.13868) and Da Silva 2026 (arXiv 2610.05871) are preprints; Li et al. 2020 and Khelashvili et al. 2023 are
-before 2025. JFlow (Lim et al. 2025, arXiv 2505.00763) had no journal version when checked; cite only as a
-preprint if at all.
+How to write the related-work paragraph (one paragraph each, in this order): the cusp-core debate today
+(3, then 1 and 2 as SPARC analyses that fix a profile family or a theory); why rotation curves can mislead (4);
+how neural posteriors are checked and why coverage is not enough (5). Then the gap: no amortized,
+calibration-tested joint posterior over a flexible inner profile for disk rotation curves, with baryons and
+nuisances marginalized.
 
-To do in the literature pass: 2025+ simulation-based-inference calibration papers, 2025 to 2026 cusp-core
-papers, and the publication status of Dave and Goswami 2024 and GraphNPE.
+Data and tools (cite as such, not as related work; age does not matter for these): SPARC (Lelli, McGaugh,
+Schombert 2016); FIRE-2 public data (Wetzel et al. 2023); emcee (Foreman-Mackey et al. 2013); dynesty
+(Speagle 2020); flow matching (Lipman et al. 2023); neural spline flows (Durkan et al. 2019); set transformer
+(Lee et al. 2019); SBC (Talts et al. 2018); TARP (Lemos et al. 2023); classifier two-sample tests (Lopez-Paz and
+Oquab 2017); PSIS (Vehtari et al.); stellar-to-halo relation (Moster et al.); concentration relation (Dutton and
+Maccio 2014).
+
+Not cited as related work: Li et al. 2020 and Khelashvili et al. 2023 (before 2025); Shinozaki et al. (arXiv
+2601.13868), Da Silva (arXiv 2610.05871) and JFlow (arXiv 2505.00763), preprints when checked. Neural-network
+papers on rotation curves or dark matter profiles (Dave and Goswami, arXiv 2412.03547; GraphNPE on FIRE-2 dwarfs,
+arXiv 2503.03812) were found as arXiv versions and their journal status was not checked; leave them out, the
+five above are the list.
 
 Positioning: the first amortized, calibration-tested joint posterior over a flexible inner profile for disk
-rotation curves with baryons and nuisances, with the overconfidence of standard fits decomposed and a map of
-where the data can decide. Say that the area is niche (few neural-posterior papers on disk rotation curves).
+rotation curves with baryons and nuisances, with the overconfidence of standard fits decomposed, a map of
+where the data can decide, and tests at fixed truth (exact-posterior check, FIRE-2).
 
 ---
 
 ## 9. Reproducibility facts (for the methods or an appendix)
 
-- Code: github.com/ushbafatima/dl-project (branch feature/mcmc-baselines until merged).
+- Code: github.com/ushbafatima/dl-project (branch main).
 - Data are regenerated deterministically from configs (`configs/data/small.json`, `full.json`); fingerprints
   (sha256 of theta[:200], first 16 hex): val 5185bc2d847a5a23, test 36894243933838ce, test_dc14
   5c91a35bb715e8e3, test_exact c23cc76ea630d0b1, test_inner_bias 110f51b4a1f7cb4d, test_noncircular
@@ -462,7 +484,14 @@ where the data can decide. Say that the area is niche (few neural-posterior pape
 - Final checkpoints (sha256 first 16): seed 0 e70b8eeea058c390, seed 1 c59529f8c5a5fe0c, seed 2
   c660c1b6798363b8, sensitivity model 70fcf753d1482e0a, fixed M/L 14751dcdc9981bd5.
 - Compute: training on Kaggle and Colab GPUs (about 2 h per 500k model), baselines on Kaggle CPUs.
-- 75 automated tests (`pytest`), including checks that the MCMC likelihood and the simulator agree.
+- 84 automated tests (`pytest`), including checks that the MCMC likelihood and the simulator agree, that the
+  joint classifier test passes an exact posterior and catches an overconfident one, and that the FIRE-2 mocks
+  reproduce the simulator's observation model.
+- In the repository: every figure, result table and summary file (`outputs/figures`, `outputs/tables`,
+  `outputs/sparc/*/galaxies.csv`, `outputs/fire/*.csv`, `outputs/joint_c2st/summary.json`,
+  `outputs/runs/ensemble_fm/metrics.json`, `outputs/weakness/*/summary.json`). Posterior draws (`.npz`), model
+  checkpoints (`.pt`) and simulated data stay out of git because of size; the 3 final checkpoints are in
+  `app/models` for the demo, and the data regenerate from the configs.
 
 ## 10. Figures (scripts/paper_figures.py; light for the paper, dark for slides)
 
@@ -480,9 +509,45 @@ Grotesk, ink background, larger text). Regenerate with `python scripts/paper_fig
 | sparc_hayashi.png | our slopes against Hayashi et al. 2026 | SPARC |
 | sparc_pcore_mass.png | P(core) against stellar mass | SPARC population |
 | fire.png | FIRE-2: every mock's 68% interval for network, NFW fit, Burkert fit, coloured by call; true slope and the m11q no-feedback twin | FIRE-2 (sec. 6.12) |
-| exact-check result | table in sec. 6.10 (a figure is optional) | done |
+| exact-check result | a table, not a figure (sec. 6.10) | results, exact check |
 
-Older per-run figures (calibration curves, SBC, TARP) are in `outputs/runs/ensemble_fm/figures` (old colours).
+Older per-run figures (calibration curves and slope scatter per split) are in `outputs/runs/ensemble_fm/figures`
+(old colours; use for an appendix only).
 
-Palette: deep purple #3F2548, indigo #35369C, lavender #7C679E, ink #24201A, cream #C8C793 (fills).
+Palette, exactly these five and nothing else, no gradients: carbon black #23201B, midnight violet #3F2646,
+Egyptian blue #34369B, vintage lavender #7C67A0, dry sage #C8C693. Paper figures: white background, core
+blue, cusp violet, undecided sage. Slides: carbon black background, sage text, core blue, cusp lavender,
+undecided translucent sage. Use the same in the slides (lighter shades only as transparency, never new colours).
 Slide font: Space Grotesk (`assets/fonts`, open font licence); install it to use the same font in the slides.
+
+## 11. Presentation plan (dark figures from `outputs/figures/dark/`)
+
+About 15 minutes, one message per slide. Numbers are from sec. 6; keep them exactly as written there.
+
+| # | Slide | Message (say this) | Visual |
+|---|---|---|---|
+| 1 | Title | Neural posterior inference of cusp and core profiles from galaxy rotation curves; both names | palette background |
+| 2 | The cusp-core question | simulations predict steep centres (slope near 1), many observed dwarfs look flat (near 0); recent work finds both (Mancera Pina et al. 2026) | sketch of a cusp and a core density curve |
+| 3 | Why the usual answer is unreliable | fitting NFW or Burkert decides the answer by assumption; M/L, distance and inclination are degenerate with the centre | sparc_calls.png (NFW: 119 cusps, Burkert: 92 cores, same data) |
+| 4 | Our method | simulator of SPARC-like galaxies, set transformer, flow matching posterior, 3-seed ensemble; output: the slope at 0.5 kpc with honest uncertainty | pipeline.png |
+| 5 | Pre-registered protocol | every rule written before its result, test sets never used for choices, deviations logged | short list |
+| 6 | It is calibrated | 68 / 95% intervals contain the truth 69 / 95% of the time; also under 5 prior shifts and an unseen halo family | robustness.png |
+| 7 | It beats every baseline | against MCMC NFW, Burkert, gNFW and a GP on the same galaxies: best coverage and RMSE, 0% confidently wrong | comparison_test.png |
+| 8 | Why fits are overconfident | the assumed shape is most of the problem; fixing M/L adds more | overconfidence.png |
+| 9 | Is it the exact posterior? | a classifier cannot tell network draws from the truth (0.502, chance 0.489 to 0.511), but catches a 30% overconfident posterior (0.678) | table from sec. 6.10 |
+| 10 | Realistic galaxies (FIRE-2) | never confidently wrong; NFW wrong on the core 100/100, Burkert wrong on a cusp 73/100; feedback core recovered | fire.png |
+| 11 | When can data decide? | data inside 0.5 kpc and a dark-matter-dominated centre: 92% constrained; first point beyond 1.2 kpc: 10 to 17% | data_sufficiency.png |
+| 12 | SPARC | 108 of 119 undecided; 11 cores, 0 cusps; 0 contradictions with Hayashi et al. 2026 | sparc_hayashi.png |
+| 13 | Population | P(core) higher in the most massive third, suggestive only | sparc_pcore_mass.png |
+| 14 | Limitations | non-circular motions (Dado et al. 2026) are the weak point; every SPARC core call depends on circular orbits; FIRE-2 is 3 galaxies | text |
+| 15 | Live demo | the app runs the real ensemble on a SPARC galaxy in seconds | the app (below) |
+| 16 | Conclusion | calibrated inference says most rotation curves cannot decide cusp vs core; where they can, the answer is a core, and it depends on circular orbits | text |
+
+Live demo: from the project folder, `.venv\Scripts\python.exe -m streamlit run app\app.py`, then open
+http://localhost:8501. Start it before the talk (the first load takes 15 to 20 s). Pick a galaxy that is
+decided (one of the 11 core calls, listed in `outputs/sparc/network/galaxies.csv`) and one that is undecided, to
+show both answers. Keep screenshots of the same two galaxies as a backup in case the laptop fails.
+
+Things to be ready for in questions: why not just fit gNFW (sec. 6.2: it is the best baseline, still
+overconfident, coverage 0.55); is the network only reproducing its prior (sec. 6.3 prior shifts, sec. 6.10
+exact check); why most SPARC galaxies are undecided (sec. 6.6); what about modified gravity (out of scope, sec. 7).

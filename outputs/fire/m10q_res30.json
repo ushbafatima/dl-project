@@ -1,0 +1,17 @@
+{
+  "name": "m10q_res30",
+  "h": 0.702,
+  "a": 0.9999999969573031,
+  "stellar_mass": 5358161.0,
+  "gas_mass": 1160363.375,
+  "dm_mass": 4722256896.0,
+  "lowres_dm_mass": 0.0,
+  "half_mass_radius": 0.9559580261067834,
+  "power_radius": 0.12026429038163088,
+  "slope_05": 0.994512959637964,
+  "slope_05_err": 0.00946235377841529,
+  "slope_05_dm_centre": 0.987115517732065,
+  "slope_05_dm_centre_err": 0.0096430827803954,
+  "centre_offset_kpc": 0.041505785061033765,
+  "n_dm_inside_0p7": 388674
+}

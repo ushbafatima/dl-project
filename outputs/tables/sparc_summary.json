@@ -1,0 +1,59 @@
+{
+  "science_unflagged": 119,
+  "opposite_calls_network_vs_sensitivity (aug)": 0,
+  "opposite_calls_network_vs_network m/l fixed": 0,
+  "opposite_calls_network_vs_nfw": 11,
+  "opposite_calls_network_vs_burkert": 0,
+  "opposite_calls_network_vs_gnfw": 0,
+  "opposite_calls_network_vs_gp": 3,
+  "network_decided": 11,
+  "network_decided_surviving_sensitivity_model": 0,
+  "hayashi_all": {
+    "n": 115,
+    "opposite_calls": 0,
+    "network_slope_in68": 0.609,
+    "network_slope_in95": 0.843,
+    "gnfw_slope_in68": 0.609,
+    "gnfw_slope_in95": 0.774,
+    "network_ml_in68": 0.826,
+    "network_ml_in95": 0.948,
+    "gnfw_ml_in68": 0.626,
+    "gnfw_ml_in95": 0.835
+  },
+  "hayashi_unflagged": {
+    "n": 81,
+    "opposite_calls": 0,
+    "network_slope_in68": 0.741,
+    "network_slope_in95": 0.951,
+    "gnfw_slope_in68": 0.704,
+    "gnfw_slope_in95": 0.852,
+    "network_ml_in68": 0.889,
+    "network_ml_in95": 0.963,
+    "gnfw_ml_in68": 0.753,
+    "gnfw_ml_in95": 0.914
+  },
+  "hayashi_unflagged_constrained": {
+    "n": 33,
+    "opposite_calls": 0,
+    "network_slope_in68": 0.667,
+    "network_slope_in95": 1.0,
+    "gnfw_slope_in68": 0.485,
+    "gnfw_slope_in95": 0.758,
+    "network_ml_in68": 0.879,
+    "network_ml_in95": 0.939,
+    "gnfw_ml_in68": 0.727,
+    "gnfw_ml_in95": 0.848
+  },
+  "williams": {
+    "their_n": 96,
+    "their_cored_fraction": 0.583,
+    "our_selected_unflagged": 80,
+    "our_calls": {
+      "core": 11,
+      "cusp": 1,
+      "undecided": 68
+    },
+    "our_core_fraction_of_all": 0.138,
+    "our_core_fraction_of_decided": 0.917
+  }
+}
