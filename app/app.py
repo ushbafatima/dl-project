@@ -38,21 +38,22 @@ def css() -> str:
     html, body, [class*="css"], .stMarkdown, .stText, button, input, select, label {font-family:'Space Grotesk',sans-serif !important;}
     h1, h2, h3 {font-family:'Space Grotesk',sans-serif !important; letter-spacing:-0.01em;}
     .block-container {padding-top:1.6rem; max-width:1300px;}
-    .hero h1 {font-size:2.5rem; font-weight:700; margin:0; color:#EDEBD7;}
-    .hero p {color:#b9b6a6; font-size:1.05rem; margin:0.3rem 0 1rem 0;}
+    /* palette only: carbon #23201B, violet #3F2646, blue #34369B, lavender #7C67A0, sage #C8C693 */
+    .hero h1 {font-size:2.5rem; font-weight:700; margin:0; color:#C8C693;}
+    .hero p {color:rgba(200,198,147,0.75); font-size:1.05rem; margin:0.3rem 0 1rem 0;}
     /* every card has the same height and three fixed rows (label, value, note), so the rows line up across cards */
-    .card {background:#2E2921; border:1px solid #3F3A30; border-radius:14px; padding:0.9rem 1.1rem; height:7rem;
+    .card {background:#3F2646; border:1px solid rgba(124,103,160,0.35); border-radius:14px; padding:0.9rem 1.1rem; height:7rem;
            box-sizing:border-box; display:flex; flex-direction:column;}
-    .card .k {color:#9a978a; font-size:0.75rem; text-transform:uppercase; letter-spacing:0.08em; line-height:1rem;}
-    .card .v {color:#EDEBD7; font-size:1.55rem; font-weight:600; line-height:2.4rem; height:2.4rem; margin-top:0.35rem;
+    .card .k {color:rgba(200,198,147,0.6); font-size:0.75rem; text-transform:uppercase; letter-spacing:0.08em; line-height:1rem;}
+    .card .v {color:#C8C693; font-size:1.55rem; font-weight:600; line-height:2.4rem; height:2.4rem; margin-top:0.35rem;
               display:flex; align-items:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
-    .card .s {color:#9a978a; font-size:0.8rem; line-height:1.1rem; margin-top:auto;
+    .card .s {color:rgba(200,198,147,0.6); font-size:0.8rem; line-height:1.1rem; margin-top:auto;
               white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
     .badge {display:inline-block; padding:0.1rem 0.85rem; border-radius:999px; font-weight:700; font-size:1.1rem; line-height:1.6rem;}
-    .core {background:#35369C; color:#EDEBD7;} .cusp {background:#C8C793; color:#24201A;}
-    .undecided {background:#4a4436; color:#EDEBD7;} .none {background:#4a4436; color:#EDEBD7;}
-    .live {color:#9C9EF0; font-size:0.85rem;}
-    .pre {color:#9a978a; font-size:0.8rem;}
+    .core {background:#34369B; color:#C8C693;} .cusp {background:#7C67A0; color:#23201B;}
+    .undecided, .none {background:transparent; color:#C8C693; box-shadow:inset 0 0 0 1px rgba(200,198,147,0.6);}
+    .live {color:#7C67A0; font-size:0.85rem;}
+    .pre {color:rgba(200,198,147,0.6); font-size:0.8rem;}
     """
 
 
@@ -149,8 +150,8 @@ tab_halo, tab_post = st.tabs(["the halo", "why is it uncertain?"])
 with tab_halo:
     st.plotly_chart(views3d.halo_figure(s), width="stretch")
     st.caption("Each point is placed so the point density follows the dark matter density the model inferred: "
-               "a cusp crowds points into the centre, a core spreads them out. The disk marks the observed radii, "
-               "coloured by the model's rotation speed. Drag to rotate, scroll to zoom"
+               "a cusp crowds points into the centre, a core spreads them out. The disk marks the observed radii "
+               "(hover for the model's rotation speed). Drag to rotate, scroll to zoom"
                + ("; click 'true halo' in the legend to compare with the truth." if "truth" in s else "."))
 with tab_post:
     st.plotly_chart(views3d.posterior_figure(s), width="stretch")
