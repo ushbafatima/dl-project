@@ -46,13 +46,19 @@ def load_ensemble(device: str = "cpu") -> list:
     return [load_model(model_dir(r) / "best.pt", device) for r in ENSEMBLE]
 
 
+def sparc_dir() -> Path:
+    """app/data/sparc (shipped with the app, public sparc files) when deployed, else the downloaded copy."""
+    shipped = ROOT / "app" / "data" / "sparc"
+    return shipped if (shipped / "SPARC_Lelli2016c.mrt").exists() else ROOT / "data" / "raw" / "sparc"
+
+
 def sparc_names() -> list[str]:
-    return [g.name for g in load_sparc()]
+    return [g.name for g in load_sparc(sparc_dir())]
 
 
 def sparc_galaxy(name: str) -> tuple[dict, dict]:
     """one sparc galaxy in the split layout, and its catalog facts."""
-    g = next(x for x in load_sparc() if x.name == name)
+    g = next(x for x in load_sparc(sparc_dir()) if x.name == name)
     info = {"name": name, "distance_mpc": float(g.distance), "inclination": float(g.info["inclination"]),
             "quality": int(g.info["quality"]), "n_points": len(g.radius)}
     return to_split([g], len(THETA_NAMES)), info

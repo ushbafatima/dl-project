@@ -1,0 +1,10 @@
+# for streamlit community cloud: the small cpu build of torch, not the multi-gigabyte gpu one
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.15.0+cpu
+numpy>=1.26
+scipy>=1.11
+matplotlib>=3.8
+pandas>=2.1
+zuko>=1.1
+streamlit>=1.40
+plotly>=5
