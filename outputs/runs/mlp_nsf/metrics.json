@@ -1,0 +1,942 @@
+{
+  "run": "mlp_nsf",
+  "n_samples": 1000,
+  "seed": 0,
+  "splits": {
+    "test": {
+      "n_galaxies": 2000,
+      "mean_coverage_68": 0.7142857142857143,
+      "mean_coverage_95": 0.9625000000000001,
+      "inner_slope": {
+        "coverage_68": 0.7125,
+        "coverage_95": 0.9695,
+        "rmse": 0.3690190585280928,
+        "mean_std": 0.39658710637579014
+      },
+      "cusp_core": {
+        "accuracy": 0.8043350908025776,
+        "balanced_accuracy": 0.6792885283648615,
+        "auc": 0.8460660984188345,
+        "confidently_wrong": 0.0,
+        "undecided": 0.19156414762741653,
+        "n_labeled": 1707
+      },
+      "per_parameter": {
+        "log10_rho_1kpc": {
+          "coverage_68": 0.7215,
+          "coverage_95": 0.9585,
+          "rmse": 0.2692356492012312,
+          "mean_std": 0.2632281848637327
+        },
+        "u_slope_0": {
+          "coverage_68": 0.698,
+          "coverage_95": 0.961,
+          "rmse": 1.526885312143635,
+          "mean_std": 1.4401470444757138
+        },
+        "u_slope_1": {
+          "coverage_68": 0.7025,
+          "coverage_95": 0.9615,
+          "rmse": 1.2733061844238882,
+          "mean_std": 1.3000982057462498
+        },
+        "u_slope_2": {
+          "coverage_68": 0.728,
+          "coverage_95": 0.957,
+          "rmse": 1.2012801002795932,
+          "mean_std": 1.3619183079049204
+        },
+        "u_slope_3": {
+          "coverage_68": 0.712,
+          "coverage_95": 0.951,
+          "rmse": 1.2495203705601887,
+          "mean_std": 1.2529532636909657
+        },
+        "u_slope_4": {
+          "coverage_68": 0.6685,
+          "coverage_95": 0.946,
+          "rmse": 1.4333177335104528,
+          "mean_std": 1.2381666634754611
+        },
+        "u_slope_5": {
+          "coverage_68": 0.685,
+          "coverage_95": 0.9505,
+          "rmse": 1.5147473553181412,
+          "mean_std": 1.3955390729256731
+        },
+        "u_slope_6": {
+          "coverage_68": 0.728,
+          "coverage_95": 0.979,
+          "rmse": 1.8156095254698026,
+          "mean_std": 1.9115238219418778
+        },
+        "u_slope_7": {
+          "coverage_68": 0.7125,
+          "coverage_95": 0.971,
+          "rmse": 2.310871361428059,
+          "mean_std": 2.3763178702152747
+        },
+        "log10_ml_disk": {
+          "coverage_68": 0.87,
+          "coverage_95": 0.998,
+          "rmse": 0.18319056310027884,
+          "mean_std": 0.2875415946469494
+        },
+        "log10_ml_bulge": {
+          "coverage_68": 0.6845,
+          "coverage_95": 0.9425,
+          "rmse": 0.20056186817435992,
+          "mean_std": 0.19711801664690004
+        },
+        "log10_dist_factor": {
+          "coverage_68": 0.6925,
+          "coverage_95": 0.9465,
+          "rmse": 0.07342399282871982,
+          "mean_std": 0.06607025405163472
+        },
+        "delta_inc": {
+          "coverage_68": 0.686,
+          "coverage_95": 0.9405,
+          "rmse": 5.345033166811368,
+          "mean_std": 4.830429735590883
+        },
+        "gamma_0.25kpc": {
+          "coverage_68": 0.698,
+          "coverage_95": 0.961,
+          "rmse": 0.3872174019654873,
+          "mean_std": 0.3950192445506701
+        },
+        "gamma_0.5kpc": {
+          "coverage_68": 0.7125,
+          "coverage_95": 0.9695,
+          "rmse": 0.3690190585280928,
+          "mean_std": 0.39658710637579014
+        },
+        "gamma_1kpc": {
+          "coverage_68": 0.726,
+          "coverage_95": 0.969,
+          "rmse": 0.3584882069416057,
+          "mean_std": 0.39329214562930304
+        },
+        "gamma_2kpc": {
+          "coverage_68": 0.738,
+          "coverage_95": 0.967,
+          "rmse": 0.35552005283801186,
+          "mean_std": 0.3959209284058912
+        },
+        "gamma_4kpc": {
+          "coverage_68": 0.738,
+          "coverage_95": 0.9615,
+          "rmse": 0.37315572909512273,
+          "mean_std": 0.4047850505901194
+        },
+        "gamma_8kpc": {
+          "coverage_68": 0.717,
+          "coverage_95": 0.9695,
+          "rmse": 0.4083176189759739,
+          "mean_std": 0.4295958953934331
+        },
+        "gamma_16kpc": {
+          "coverage_68": 0.6895,
+          "coverage_95": 0.974,
+          "rmse": 0.44789062216913583,
+          "mean_std": 0.48664976901284906
+        },
+        "gamma_32kpc": {
+          "coverage_68": 0.692,
+          "coverage_95": 0.978,
+          "rmse": 0.4940153618151918,
+          "mean_std": 0.5359947087597454
+        }
+      },
+      "mean_log_prob": 11.257320404052734,
+      "ms_per_galaxy": 14.48551607131958,
+      "calibration": {
+        "coverage_curve": {
+          "mean_abs_error": 0.025721288515406154,
+          "max_overconfidence": 0.021999999999999964
+        },
+        "sbc_max_ks": 0.11258837924996087,
+        "sbc_worst_parameter": "log10_ml_disk",
+        "sbc_ks": {
+          "log10_rho_1kpc": 0.0493,
+          "u_slope_0": 0.0255,
+          "u_slope_1": 0.0553,
+          "u_slope_2": 0.0701,
+          "u_slope_3": 0.0462,
+          "u_slope_4": 0.0317,
+          "u_slope_5": 0.0193,
+          "u_slope_6": 0.037,
+          "u_slope_7": 0.0525,
+          "log10_ml_disk": 0.1126,
+          "log10_ml_bulge": 0.0313,
+          "log10_dist_factor": 0.0211,
+          "delta_inc": 0.0202,
+          "gamma_0.25kpc": 0.0253,
+          "gamma_0.5kpc": 0.0263,
+          "gamma_1kpc": 0.0656,
+          "gamma_2kpc": 0.0759,
+          "gamma_4kpc": 0.0736,
+          "gamma_8kpc": 0.0458,
+          "gamma_16kpc": 0.0279,
+          "gamma_32kpc": 0.0256
+        },
+        "tarp_area": 0.01725499999999999
+      },
+      "predictive": {
+        "median_chi2_per_point": 1.569036296555792,
+        "frac_galaxies_chi2_above_2": 0.394,
+        "points_in_68": 0.8630230184828211,
+        "points_in_95": 0.989454586687833
+      }
+    },
+    "test_dc14": {
+      "n_galaxies": 2000,
+      "mean_coverage_68": 0.7551666666666668,
+      "mean_coverage_95": 0.9598333333333334,
+      "inner_slope": {
+        "coverage_68": 0.755,
+        "coverage_95": 0.983,
+        "rmse": 0.3422458051355663,
+        "mean_std": 0.39600883055825575
+      },
+      "cusp_core": {
+        "accuracy": 0.8268341044282882,
+        "balanced_accuracy": 0.738989055038229,
+        "auc": 0.8919576800310121,
+        "confidently_wrong": 0.0,
+        "undecided": 0.19894249834765368,
+        "n_labeled": 1513
+      },
+      "per_parameter": {
+        "log10_rho_1kpc": {
+          "coverage_68": 0.734,
+          "coverage_95": 0.952,
+          "rmse": 0.2695079664457567,
+          "mean_std": 0.26110495647801857
+        },
+        "u_slope_0": {
+          "coverage_68": 0.745,
+          "coverage_95": 0.9485,
+          "rmse": 0.9887829705569404,
+          "mean_std": 1.4636978493426382
+        },
+        "u_slope_1": {
+          "coverage_68": 0.6595,
+          "coverage_95": 0.9115,
+          "rmse": 1.6289079003408764,
+          "mean_std": 1.318995484115219
+        },
+        "u_slope_2": {
+          "coverage_68": 0.6855,
+          "coverage_95": 0.903,
+          "rmse": 1.4701699250410798,
+          "mean_std": 1.3820729883544307
+        },
+        "u_slope_3": {
+          "coverage_68": 0.581,
+          "coverage_95": 0.88,
+          "rmse": 1.4388065075559797,
+          "mean_std": 1.273221135346919
+        },
+        "u_slope_4": {
+          "coverage_68": 0.7145,
+          "coverage_95": 0.9455,
+          "rmse": 1.2342822875808286,
+          "mean_std": 1.2576001497288725
+        },
+        "u_slope_5": {
+          "coverage_68": 0.844,
+          "coverage_95": 0.9575,
+          "rmse": 1.0700968238232351,
+          "mean_std": 1.3991834425147094
+        },
+        "u_slope_6": {
+          "coverage_68": 0.8695,
+          "coverage_95": 0.993,
+          "rmse": 1.3792690563691066,
+          "mean_std": 1.906247749491828
+        },
+        "u_slope_7": {
+          "coverage_68": 0.796,
+          "coverage_95": 0.9985,
+          "rmse": 2.090521731814572,
+          "mean_std": 2.3476387885405354
+        },
+        "log10_ml_disk": {
+          "coverage_68": 0.877,
+          "coverage_95": 0.997,
+          "rmse": 0.18264454478794215,
+          "mean_std": 0.2883632054189609
+        },
+        "log10_ml_bulge": {
+          "coverage_68": 0.6895,
+          "coverage_95": 0.9515,
+          "rmse": 0.19337221373862054,
+          "mean_std": 0.19698793804901038
+        },
+        "log10_dist_factor": {
+          "coverage_68": 0.6925,
+          "coverage_95": 0.9475,
+          "rmse": 0.06839268133152064,
+          "mean_std": 0.06461290054565026
+        },
+        "delta_inc": {
+          "coverage_68": 0.653,
+          "coverage_95": 0.9285,
+          "rmse": 5.516204084233908,
+          "mean_std": 4.899167295050729
+        },
+        "gamma_0.25kpc": {
+          "coverage_68": 0.745,
+          "coverage_95": 0.9485,
+          "rmse": 0.36202861161433847,
+          "mean_std": 0.39117515797594354
+        },
+        "gamma_0.5kpc": {
+          "coverage_68": 0.755,
+          "coverage_95": 0.983,
+          "rmse": 0.3422458051355663,
+          "mean_std": 0.39600883055825575
+        },
+        "gamma_1kpc": {
+          "coverage_68": 0.781,
+          "coverage_95": 0.9885,
+          "rmse": 0.31932776866458457,
+          "mean_std": 0.3960586168800408
+        },
+        "gamma_2kpc": {
+          "coverage_68": 0.6985,
+          "coverage_95": 0.98,
+          "rmse": 0.3613382391293286,
+          "mean_std": 0.40328068686972335
+        },
+        "gamma_4kpc": {
+          "coverage_68": 0.6355,
+          "coverage_95": 0.992,
+          "rmse": 0.3897043967958935,
+          "mean_std": 0.4160628990342197
+        },
+        "gamma_8kpc": {
+          "coverage_68": 0.8405,
+          "coverage_95": 0.991,
+          "rmse": 0.36948290885295354,
+          "mean_std": 0.4404787789778773
+        },
+        "gamma_16kpc": {
+          "coverage_68": 0.9225,
+          "coverage_95": 0.9845,
+          "rmse": 0.32532194045985124,
+          "mean_std": 0.4949146949679946
+        },
+        "gamma_32kpc": {
+          "coverage_68": 0.9395,
+          "coverage_95": 0.975,
+          "rmse": 0.3223155513083935,
+          "mean_std": 0.5409198669430444
+        }
+      },
+      "mean_log_prob": -24.63725471496582,
+      "ms_per_galaxy": 15.311730742454529,
+      "calibration": {
+        "coverage_curve": {
+          "mean_abs_error": 0.07062044817927171,
+          "max_overconfidence": 0.13350000000000006
+        },
+        "sbc_max_ks": 0.3000199015803232,
+        "sbc_worst_parameter": "u_slope_1",
+        "sbc_ks": {
+          "log10_rho_1kpc": 0.0755,
+          "u_slope_0": 0.1516,
+          "u_slope_1": 0.3,
+          "u_slope_2": 0.0805,
+          "u_slope_3": 0.1304,
+          "u_slope_4": 0.211,
+          "u_slope_5": 0.1052,
+          "u_slope_6": 0.1855,
+          "u_slope_7": 0.2979,
+          "log10_ml_disk": 0.1237,
+          "log10_ml_bulge": 0.013,
+          "log10_dist_factor": 0.0186,
+          "delta_inc": 0.0317,
+          "gamma_0.25kpc": 0.1512,
+          "gamma_0.5kpc": 0.0741,
+          "gamma_1kpc": 0.0667,
+          "gamma_2kpc": 0.1246,
+          "gamma_4kpc": 0.2066,
+          "gamma_8kpc": 0.2376,
+          "gamma_16kpc": 0.211,
+          "gamma_32kpc": 0.2946
+        },
+        "tarp_area": 0.05674999999999999
+      },
+      "predictive": {
+        "median_chi2_per_point": 1.5614479981042457,
+        "frac_galaxies_chi2_above_2": 0.384,
+        "points_in_68": 0.8776094476917571,
+        "points_in_95": 0.9917690564237147
+      }
+    },
+    "test_exact": {
+      "n_galaxies": 2000,
+      "mean_coverage_68": 0.7451428571428571,
+      "mean_coverage_95": 0.9728809523809525,
+      "inner_slope": {
+        "coverage_68": 0.72,
+        "coverage_95": 0.9775,
+        "rmse": 0.36583405832311644,
+        "mean_std": 0.3948643274016306
+      },
+      "cusp_core": {
+        "accuracy": 0.8114186851211073,
+        "balanced_accuracy": 0.6982564973227112,
+        "auc": 0.8703310696095077,
+        "confidently_wrong": 0.0,
+        "undecided": 0.18627450980392157,
+        "n_labeled": 1734
+      },
+      "per_parameter": {
+        "log10_rho_1kpc": {
+          "coverage_68": 0.7205,
+          "coverage_95": 0.968,
+          "rmse": 0.2900542136595791,
+          "mean_std": 0.2640404258675069
+        },
+        "u_slope_0": {
+          "coverage_68": 0.7125,
+          "coverage_95": 0.979,
+          "rmse": 1.620314233625606,
+          "mean_std": 1.4572145235239675
+        },
+        "u_slope_1": {
+          "coverage_68": 0.7845,
+          "coverage_95": 0.9895,
+          "rmse": 0.9384044168086778,
+          "mean_std": 1.279398752301395
+        },
+        "u_slope_2": {
+          "coverage_68": 0.809,
+          "coverage_95": 0.981,
+          "rmse": 0.8074368857055315,
+          "mean_std": 1.3448071830960826
+        },
+        "u_slope_3": {
+          "coverage_68": 0.789,
+          "coverage_95": 0.9835,
+          "rmse": 0.7277811236291806,
+          "mean_std": 1.2249529810310904
+        },
+        "u_slope_4": {
+          "coverage_68": 0.747,
+          "coverage_95": 0.986,
+          "rmse": 0.8577409810279134,
+          "mean_std": 1.2076328246267227
+        },
+        "u_slope_5": {
+          "coverage_68": 0.727,
+          "coverage_95": 0.987,
+          "rmse": 1.2396717941287831,
+          "mean_std": 1.3751715028344025
+        },
+        "u_slope_6": {
+          "coverage_68": 0.738,
+          "coverage_95": 0.9855,
+          "rmse": 1.8241392686636444,
+          "mean_std": 1.89360455156798
+        },
+        "u_slope_7": {
+          "coverage_68": 0.7245,
+          "coverage_95": 0.97,
+          "rmse": 2.5487965584677776,
+          "mean_std": 2.375604986155654
+        },
+        "log10_ml_disk": {
+          "coverage_68": 0.8705,
+          "coverage_95": 0.9965,
+          "rmse": 0.18347962801695328,
+          "mean_std": 0.2859281247403128
+        },
+        "log10_ml_bulge": {
+          "coverage_68": 0.691,
+          "coverage_95": 0.9445,
+          "rmse": 0.19437464326901696,
+          "mean_std": 0.19684654934890555
+        },
+        "log10_dist_factor": {
+          "coverage_68": 0.6675,
+          "coverage_95": 0.938,
+          "rmse": 0.07354090832544077,
+          "mean_std": 0.06552292585449776
+        },
+        "delta_inc": {
+          "coverage_68": 0.682,
+          "coverage_95": 0.9345,
+          "rmse": 5.572032411366951,
+          "mean_std": 5.041949826978372
+        },
+        "gamma_0.25kpc": {
+          "coverage_68": 0.7125,
+          "coverage_95": 0.979,
+          "rmse": 0.3726545488603254,
+          "mean_std": 0.39418953056019657
+        },
+        "gamma_0.5kpc": {
+          "coverage_68": 0.72,
+          "coverage_95": 0.9775,
+          "rmse": 0.36583405832311644,
+          "mean_std": 0.3948643274016306
+        },
+        "gamma_1kpc": {
+          "coverage_68": 0.719,
+          "coverage_95": 0.9685,
+          "rmse": 0.36421317197593017,
+          "mean_std": 0.38969942290629506
+        },
+        "gamma_2kpc": {
+          "coverage_68": 0.748,
+          "coverage_95": 0.965,
+          "rmse": 0.35623465380540636,
+          "mean_std": 0.3903091616557735
+        },
+        "gamma_4kpc": {
+          "coverage_68": 0.76,
+          "coverage_95": 0.964,
+          "rmse": 0.36022044598051634,
+          "mean_std": 0.3992065528632371
+        },
+        "gamma_8kpc": {
+          "coverage_68": 0.7805,
+          "coverage_95": 0.9785,
+          "rmse": 0.3729481039732266,
+          "mean_std": 0.42552099853563913
+        },
+        "gamma_16kpc": {
+          "coverage_68": 0.771,
+          "coverage_95": 0.9795,
+          "rmse": 0.3970834640053982,
+          "mean_std": 0.4835461907509532
+        },
+        "gamma_32kpc": {
+          "coverage_68": 0.774,
+          "coverage_95": 0.9755,
+          "rmse": 0.4466321634190805,
+          "mean_std": 0.5333575197330677
+        }
+      },
+      "mean_log_prob": 26.121992111206055,
+      "ms_per_galaxy": 15.081189513206482,
+      "calibration": {
+        "coverage_curve": {
+          "mean_abs_error": 0.046435107376283834,
+          "max_overconfidence": 0.02150000000000002
+        },
+        "sbc_max_ks": 0.14114246933527758,
+        "sbc_worst_parameter": "u_slope_2",
+        "sbc_ks": {
+          "log10_rho_1kpc": 0.0278,
+          "u_slope_0": 0.0637,
+          "u_slope_1": 0.0925,
+          "u_slope_2": 0.1411,
+          "u_slope_3": 0.1367,
+          "u_slope_4": 0.1181,
+          "u_slope_5": 0.0742,
+          "u_slope_6": 0.0684,
+          "u_slope_7": 0.0981,
+          "log10_ml_disk": 0.1199,
+          "log10_ml_bulge": 0.0328,
+          "log10_dist_factor": 0.0219,
+          "delta_inc": 0.0211,
+          "gamma_0.25kpc": 0.0634,
+          "gamma_0.5kpc": 0.0578,
+          "gamma_1kpc": 0.0434,
+          "gamma_2kpc": 0.08,
+          "gamma_4kpc": 0.1085,
+          "gamma_8kpc": 0.1018,
+          "gamma_16kpc": 0.0828,
+          "gamma_32kpc": 0.0782
+        },
+        "tarp_area": 0.02974499999999999
+      },
+      "predictive": {
+        "median_chi2_per_point": 1.5688278356655418,
+        "frac_galaxies_chi2_above_2": 0.384,
+        "points_in_68": 0.8662049252418645,
+        "points_in_95": 0.9855980650835532
+      }
+    },
+    "test_inner_bias": {
+      "n_galaxies": 2000,
+      "mean_coverage_68": 0.7097142857142856,
+      "mean_coverage_95": 0.9595476190476191,
+      "inner_slope": {
+        "coverage_68": 0.696,
+        "coverage_95": 0.964,
+        "rmse": 0.3732205724340575,
+        "mean_std": 0.39315035249526126
+      },
+      "cusp_core": {
+        "accuracy": 0.8039329091960671,
+        "balanced_accuracy": 0.69555399420736,
+        "auc": 0.8551857183595079,
+        "confidently_wrong": 0.0,
+        "undecided": 0.1920185078079815,
+        "n_labeled": 1729
+      },
+      "per_parameter": {
+        "log10_rho_1kpc": {
+          "coverage_68": 0.6935,
+          "coverage_95": 0.947,
+          "rmse": 0.274195681125677,
+          "mean_std": 0.2648926073695836
+        },
+        "u_slope_0": {
+          "coverage_68": 0.702,
+          "coverage_95": 0.9595,
+          "rmse": 1.5196554322594875,
+          "mean_std": 1.4606388568298756
+        },
+        "u_slope_1": {
+          "coverage_68": 0.7305,
+          "coverage_95": 0.9545,
+          "rmse": 1.2464033123282352,
+          "mean_std": 1.3009233654384962
+        },
+        "u_slope_2": {
+          "coverage_68": 0.7245,
+          "coverage_95": 0.95,
+          "rmse": 1.211450645784335,
+          "mean_std": 1.3621221955428526
+        },
+        "u_slope_3": {
+          "coverage_68": 0.7075,
+          "coverage_95": 0.9535,
+          "rmse": 1.1752904925044743,
+          "mean_std": 1.2533181774797177
+        },
+        "u_slope_4": {
+          "coverage_68": 0.689,
+          "coverage_95": 0.9565,
+          "rmse": 1.265298613223394,
+          "mean_std": 1.2303916932601986
+        },
+        "u_slope_5": {
+          "coverage_68": 0.6755,
+          "coverage_95": 0.945,
+          "rmse": 1.4485481525542858,
+          "mean_std": 1.3770106696433393
+        },
+        "u_slope_6": {
+          "coverage_68": 0.7195,
+          "coverage_95": 0.9665,
+          "rmse": 1.8906764117833046,
+          "mean_std": 1.8864302747835342
+        },
+        "u_slope_7": {
+          "coverage_68": 0.718,
+          "coverage_95": 0.9685,
+          "rmse": 2.3158227391282464,
+          "mean_std": 2.3383090463683494
+        },
+        "log10_ml_disk": {
+          "coverage_68": 0.8455,
+          "coverage_95": 0.9985,
+          "rmse": 0.1913009594850789,
+          "mean_std": 0.28773387966606634
+        },
+        "log10_ml_bulge": {
+          "coverage_68": 0.69,
+          "coverage_95": 0.9465,
+          "rmse": 0.1965998032111219,
+          "mean_std": 0.19716935863569773
+        },
+        "log10_dist_factor": {
+          "coverage_68": 0.7025,
+          "coverage_95": 0.953,
+          "rmse": 0.06997203933659367,
+          "mean_std": 0.06577454164902785
+        },
+        "delta_inc": {
+          "coverage_68": 0.673,
+          "coverage_95": 0.9435,
+          "rmse": 5.468392749465517,
+          "mean_std": 4.954793198438586
+        },
+        "gamma_0.25kpc": {
+          "coverage_68": 0.702,
+          "coverage_95": 0.9595,
+          "rmse": 0.3815403203935782,
+          "mean_std": 0.3901928497000536
+        },
+        "gamma_0.5kpc": {
+          "coverage_68": 0.696,
+          "coverage_95": 0.964,
+          "rmse": 0.3732205724340575,
+          "mean_std": 0.39315035249526126
+        },
+        "gamma_1kpc": {
+          "coverage_68": 0.704,
+          "coverage_95": 0.9655,
+          "rmse": 0.3691012882512326,
+          "mean_std": 0.39226745935398954
+        },
+        "gamma_2kpc": {
+          "coverage_68": 0.7205,
+          "coverage_95": 0.9575,
+          "rmse": 0.36933277603756826,
+          "mean_std": 0.3973330621844467
+        },
+        "gamma_4kpc": {
+          "coverage_68": 0.713,
+          "coverage_95": 0.9595,
+          "rmse": 0.3841657004931036,
+          "mean_std": 0.4077427964376645
+        },
+        "gamma_8kpc": {
+          "coverage_68": 0.7,
+          "coverage_95": 0.9615,
+          "rmse": 0.4218852292606818,
+          "mean_std": 0.4324895881087642
+        },
+        "gamma_16kpc": {
+          "coverage_68": 0.6935,
+          "coverage_95": 0.9665,
+          "rmse": 0.4558104962706243,
+          "mean_std": 0.4883802019087269
+        },
+        "gamma_32kpc": {
+          "coverage_68": 0.704,
+          "coverage_95": 0.974,
+          "rmse": 0.49217252069380446,
+          "mean_std": 0.5354986574904151
+        }
+      },
+      "mean_log_prob": 10.758835792541504,
+      "ms_per_galaxy": 15.266819596290588,
+      "calibration": {
+        "coverage_curve": {
+          "mean_abs_error": 0.02221755368814192,
+          "max_overconfidence": 0.017000000000000015
+        },
+        "sbc_max_ks": 0.11161907814371949,
+        "sbc_worst_parameter": "gamma_4kpc",
+        "sbc_ks": {
+          "log10_rho_1kpc": 0.0654,
+          "u_slope_0": 0.0356,
+          "u_slope_1": 0.0677,
+          "u_slope_2": 0.0847,
+          "u_slope_3": 0.0598,
+          "u_slope_4": 0.0425,
+          "u_slope_5": 0.0213,
+          "u_slope_6": 0.036,
+          "u_slope_7": 0.0488,
+          "log10_ml_disk": 0.1109,
+          "log10_ml_bulge": 0.0148,
+          "log10_dist_factor": 0.0242,
+          "delta_inc": 0.019,
+          "gamma_0.25kpc": 0.0357,
+          "gamma_0.5kpc": 0.0622,
+          "gamma_1kpc": 0.0926,
+          "gamma_2kpc": 0.1091,
+          "gamma_4kpc": 0.1116,
+          "gamma_8kpc": 0.0782,
+          "gamma_16kpc": 0.0575,
+          "gamma_32kpc": 0.0485
+        },
+        "tarp_area": 0.023384999999999993
+      },
+      "predictive": {
+        "median_chi2_per_point": 1.601939845620842,
+        "frac_galaxies_chi2_above_2": 0.392,
+        "points_in_68": 0.8683858004018754,
+        "points_in_95": 0.9911810672025005
+      }
+    },
+    "test_noncircular": {
+      "n_galaxies": 2000,
+      "mean_coverage_68": 0.6989285714285713,
+      "mean_coverage_95": 0.9565,
+      "inner_slope": {
+        "coverage_68": 0.6725,
+        "coverage_95": 0.9495,
+        "rmse": 0.40198963232229495,
+        "mean_std": 0.39467231787476953
+      },
+      "cusp_core": {
+        "accuracy": 0.7848904267589388,
+        "balanced_accuracy": 0.665157959668498,
+        "auc": 0.8265485417342852,
+        "confidently_wrong": 0.0,
+        "undecided": 0.18166089965397925,
+        "n_labeled": 1734
+      },
+      "per_parameter": {
+        "log10_rho_1kpc": {
+          "coverage_68": 0.681,
+          "coverage_95": 0.935,
+          "rmse": 0.2879944989277001,
+          "mean_std": 0.26121623415791173
+        },
+        "u_slope_0": {
+          "coverage_68": 0.696,
+          "coverage_95": 0.953,
+          "rmse": 1.5695619546081774,
+          "mean_std": 1.4322423292406332
+        },
+        "u_slope_1": {
+          "coverage_68": 0.68,
+          "coverage_95": 0.952,
+          "rmse": 1.276216862361598,
+          "mean_std": 1.2981161485699166
+        },
+        "u_slope_2": {
+          "coverage_68": 0.7215,
+          "coverage_95": 0.9555,
+          "rmse": 1.240653406971656,
+          "mean_std": 1.374006039115242
+        },
+        "u_slope_3": {
+          "coverage_68": 0.7045,
+          "coverage_95": 0.9455,
+          "rmse": 1.2360009363270321,
+          "mean_std": 1.2569225319813007
+        },
+        "u_slope_4": {
+          "coverage_68": 0.677,
+          "coverage_95": 0.9505,
+          "rmse": 1.2989945483480811,
+          "mean_std": 1.235016577090515
+        },
+        "u_slope_5": {
+          "coverage_68": 0.665,
+          "coverage_95": 0.9555,
+          "rmse": 1.5303425516685965,
+          "mean_std": 1.3819192330883119
+        },
+        "u_slope_6": {
+          "coverage_68": 0.7045,
+          "coverage_95": 0.9725,
+          "rmse": 1.8910625886265815,
+          "mean_std": 1.8962112891823608
+        },
+        "u_slope_7": {
+          "coverage_68": 0.7035,
+          "coverage_95": 0.9675,
+          "rmse": 2.417818807300527,
+          "mean_std": 2.347956734276704
+        },
+        "log10_ml_disk": {
+          "coverage_68": 0.8705,
+          "coverage_95": 0.9975,
+          "rmse": 0.18735548674585137,
+          "mean_std": 0.28661094965383443
+        },
+        "log10_ml_bulge": {
+          "coverage_68": 0.686,
+          "coverage_95": 0.95,
+          "rmse": 0.19551639887349564,
+          "mean_std": 0.19735435392348255
+        },
+        "log10_dist_factor": {
+          "coverage_68": 0.685,
+          "coverage_95": 0.9485,
+          "rmse": 0.07253162176905305,
+          "mean_std": 0.0657737000475904
+        },
+        "delta_inc": {
+          "coverage_68": 0.659,
+          "coverage_95": 0.9385,
+          "rmse": 5.4308808404410875,
+          "mean_std": 4.836428490739802
+        },
+        "gamma_0.25kpc": {
+          "coverage_68": 0.696,
+          "coverage_95": 0.953,
+          "rmse": 0.3995773928999095,
+          "mean_std": 0.3912798442246574
+        },
+        "gamma_0.5kpc": {
+          "coverage_68": 0.6725,
+          "coverage_95": 0.9495,
+          "rmse": 0.40198963232229495,
+          "mean_std": 0.39467231787476953
+        },
+        "gamma_1kpc": {
+          "coverage_68": 0.6625,
+          "coverage_95": 0.9535,
+          "rmse": 0.40317490427950287,
+          "mean_std": 0.39256713238020197
+        },
+        "gamma_2kpc": {
+          "coverage_68": 0.693,
+          "coverage_95": 0.951,
+          "rmse": 0.40531466264012533,
+          "mean_std": 0.3967412968556258
+        },
+        "gamma_4kpc": {
+          "coverage_68": 0.713,
+          "coverage_95": 0.9545,
+          "rmse": 0.39674350503321465,
+          "mean_std": 0.40651226211736347
+        },
+        "gamma_8kpc": {
+          "coverage_68": 0.716,
+          "coverage_95": 0.9625,
+          "rmse": 0.4165792802719534,
+          "mean_std": 0.4306239868862016
+        },
+        "gamma_16kpc": {
+          "coverage_68": 0.692,
+          "coverage_95": 0.9705,
+          "rmse": 0.45221115546523233,
+          "mean_std": 0.4858478581299088
+        },
+        "gamma_32kpc": {
+          "coverage_68": 0.699,
+          "coverage_95": 0.9705,
+          "rmse": 0.49553446665435597,
+          "mean_std": 0.5323384108273431
+        }
+      },
+      "mean_log_prob": 10.420576095581055,
+      "ms_per_galaxy": 15.116140842437744,
+      "calibration": {
+        "coverage_curve": {
+          "mean_abs_error": 0.01855275443510737,
+          "max_overconfidence": 0.029500000000000026
+        },
+        "sbc_max_ks": 0.11793946682042666,
+        "sbc_worst_parameter": "log10_ml_disk",
+        "sbc_ks": {
+          "log10_rho_1kpc": 0.0222,
+          "u_slope_0": 0.028,
+          "u_slope_1": 0.0387,
+          "u_slope_2": 0.0741,
+          "u_slope_3": 0.0404,
+          "u_slope_4": 0.0334,
+          "u_slope_5": 0.0201,
+          "u_slope_6": 0.0255,
+          "u_slope_7": 0.0403,
+          "log10_ml_disk": 0.1179,
+          "log10_ml_bulge": 0.0156,
+          "log10_dist_factor": 0.0278,
+          "delta_inc": 0.021,
+          "gamma_0.25kpc": 0.028,
+          "gamma_0.5kpc": 0.0219,
+          "gamma_1kpc": 0.0554,
+          "gamma_2kpc": 0.065,
+          "gamma_4kpc": 0.061,
+          "gamma_8kpc": 0.0502,
+          "gamma_16kpc": 0.0286,
+          "gamma_32kpc": 0.0319
+        },
+        "tarp_area": 0.018154999999999994
+      },
+      "predictive": {
+        "median_chi2_per_point": 1.9914476962475034,
+        "frac_galaxies_chi2_above_2": 0.496,
+        "points_in_68": 0.8310759562249431,
+        "points_in_95": 0.9793043666702784
+      }
+    }
+  }
+}

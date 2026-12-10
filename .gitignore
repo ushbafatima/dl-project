@@ -16,9 +16,10 @@ __pycache__/
 !/outputs/joint_c2st/
 !/outputs/weakness/
 !/outputs/runs/
-/outputs/runs/*
-!/outputs/runs/ensemble_fm/
-/outputs/runs/ensemble_fm/slopes/
+/outputs/runs/smoke/
+!/outputs/val_eval/
+!/outputs/validation/
+!/outputs/simulator_checks/
 *.pt
 *.npz
 

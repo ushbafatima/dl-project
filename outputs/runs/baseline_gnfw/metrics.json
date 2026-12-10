@@ -1,0 +1,107 @@
+{
+  "run": "baseline_gnfw",
+  "n_samples": 1000,
+  "seed": 0,
+  "splits": {
+    "test": {
+      "n_galaxies": 2000,
+      "inner_slope": {
+        "coverage_68": 0.339,
+        "coverage_95": 0.567,
+        "rmse": 0.7541598323381352,
+        "mean_std": 0.3774150469548549
+      },
+      "cusp_core": {
+        "accuracy": 0.7973052138254247,
+        "balanced_accuracy": 0.6258568606947833,
+        "auc": 0.8656343849791044,
+        "confidently_wrong": 0.05565319273579379,
+        "undecided": 0.06795547744581136,
+        "n_labeled": 1707
+      },
+      "mean_chi2_red": 1.13482004644418,
+      "fit_failures": 0.0,
+      "ms_per_galaxy": 94.44380868449926
+    },
+    "test_dc14": {
+      "n_galaxies": 2000,
+      "inner_slope": {
+        "coverage_68": 0.3595,
+        "coverage_95": 0.6255,
+        "rmse": 0.7532101839184584,
+        "mean_std": 0.40215768022759446
+      },
+      "cusp_core": {
+        "accuracy": 0.7580964970257766,
+        "balanced_accuracy": 0.6146138333759474,
+        "auc": 0.8861614691157428,
+        "confidently_wrong": 0.03767349636483807,
+        "undecided": 0.10178453403833443,
+        "n_labeled": 1513
+      },
+      "mean_chi2_red": 1.1178185751962433,
+      "fit_failures": 0.0,
+      "ms_per_galaxy": 98.28057316150034
+    },
+    "test_exact": {
+      "n_galaxies": 2000,
+      "inner_slope": {
+        "coverage_68": 0.333,
+        "coverage_95": 0.5495,
+        "rmse": 0.7925438041533795,
+        "mean_std": 0.3888848527154115
+      },
+      "cusp_core": {
+        "accuracy": 0.7802768166089965,
+        "balanced_accuracy": 0.6228973488311349,
+        "auc": 0.8747306386313177,
+        "confidently_wrong": 0.052479815455594,
+        "undecided": 0.07381776239907728,
+        "n_labeled": 1734
+      },
+      "mean_chi2_red": 1.1307870558402193,
+      "fit_failures": 0.0,
+      "ms_per_galaxy": 97.57520631400085
+    },
+    "test_inner_bias": {
+      "n_galaxies": 2000,
+      "inner_slope": {
+        "coverage_68": 0.4005,
+        "coverage_95": 0.631,
+        "rmse": 0.7488161551525928,
+        "mean_std": 0.3942439296501619
+      },
+      "cusp_core": {
+        "accuracy": 0.8039329091960671,
+        "balanced_accuracy": 0.648068776433644,
+        "auc": 0.8670338316286389,
+        "confidently_wrong": 0.0410641989589358,
+        "undecided": 0.08270676691729323,
+        "n_labeled": 1729
+      },
+      "mean_chi2_red": 1.149050369058853,
+      "fit_failures": 0.0,
+      "ms_per_galaxy": 94.83706247099929
+    },
+    "test_noncircular": {
+      "n_galaxies": 2000,
+      "inner_slope": {
+        "coverage_68": 0.309,
+        "coverage_95": 0.514,
+        "rmse": 0.7928824322648691,
+        "mean_std": 0.3957371351367844
+      },
+      "cusp_core": {
+        "accuracy": 0.7745098039215687,
+        "balanced_accuracy": 0.6010955472893403,
+        "auc": 0.8164894566105837,
+        "confidently_wrong": 0.0726643598615917,
+        "undecided": 0.0726643598615917,
+        "n_labeled": 1734
+      },
+      "mean_chi2_red": 1.4057652515953927,
+      "fit_failures": 0.0,
+      "ms_per_galaxy": 101.30003610599852
+    }
+  }
+}

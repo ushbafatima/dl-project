@@ -1,0 +1,31 @@
+{
+  "n_galaxies": 50,
+  "n_repeats": 3,
+  "n_labeled": 43,
+  "per_repeat": [
+    {
+      "undecided": 0.2558139534883721,
+      "accuracy_decided": 0.84375,
+      "wrong_decided_frac_of_labeled": 0.11627906976744186
+    },
+    {
+      "undecided": 0.27906976744186046,
+      "accuracy_decided": 0.8387096774193549,
+      "wrong_decided_frac_of_labeled": 0.11627906976744186
+    },
+    {
+      "undecided": 0.3023255813953488,
+      "accuracy_decided": 0.8666666666666667,
+      "wrong_decided_frac_of_labeled": 0.09302325581395349
+    }
+  ],
+  "mean_ln_b": {
+    "undecided": 0.2558139534883721,
+    "accuracy_decided": 0.84375,
+    "wrong_decided_frac_of_labeled": 0.11627906976744186
+  },
+  "ln_z_scatter_between_runs": 0.15157445975326556,
+  "ln_z_error_reported": 0.13595219878498693,
+  "ln_b_scatter_between_runs": 0.23209026529412147,
+  "class_changes_between_runs": 0.06
+}

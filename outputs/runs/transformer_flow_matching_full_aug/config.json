@@ -1,0 +1,25 @@
+{
+  "name": "transformer_flow_matching_full_aug",
+  "seed": 0,
+  "data": {
+    "dir": "/tmp/sims/full",
+    "train_split": "train_aug",
+    "val_split": "val"
+  },
+  "model": {
+    "summary_dim": 64,
+    "encoder": {
+      "type": "transformer"
+    },
+    "head": {
+      "type": "flow_matching"
+    }
+  },
+  "train": {
+    "epochs": 60,
+    "batch_size": 256,
+    "lr": 0.0005,
+    "patience": 15,
+    "max_minutes": 600
+  }
+}

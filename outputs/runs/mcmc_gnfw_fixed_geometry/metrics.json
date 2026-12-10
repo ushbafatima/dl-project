@@ -1,0 +1,40 @@
+{
+  "run": "mcmc_gnfw_fixed_geometry",
+  "priors": "FitPriors(rho_bounds=(3.0, 12.0), rs_bounds=(-1.5, 2.7), amp_bounds=(-10.0, 30.0), ml_disk=(np.float64(-0.3010299956639812), 0.2), ml_bulge=(np.float64(-0.1549019599857432), 0.2), free_ml=True, free_geometry=False)",
+  "settings": {
+    "n_walkers": 32,
+    "a": 2.0,
+    "block": 500,
+    "max_steps": 60000,
+    "tau_factor": 50.0,
+    "tau_rtol": 0.01,
+    "burn_factor": 5.0,
+    "store_every": 10,
+    "ball": 0.001
+  },
+  "n_samples": 1000,
+  "seed": 0,
+  "splits": {
+    "test": {
+      "n_galaxies": 500,
+      "inner_slope": {
+        "coverage_68": 0.498,
+        "coverage_95": 0.708,
+        "rmse": 0.4291038720339302,
+        "mean_std": 0.26412200359557114
+      },
+      "cusp_core": {
+        "accuracy": 0.8228438228438228,
+        "balanced_accuracy": 0.6700303756060517,
+        "auc": 0.8940358665809919,
+        "confidently_wrong": 0.02097902097902098,
+        "undecided": 0.12354312354312354,
+        "n_labeled": 429
+      },
+      "mean_chi2_red": 1.099675539499176,
+      "ms_per_galaxy": 22149.537962090002,
+      "converged": 0.926,
+      "median_tau": 286.56346250107845
+    }
+  }
+}
