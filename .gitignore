@@ -25,3 +25,8 @@ __pycache__/
 
 # the 3 trained models the demo app runs (about 10 MB)
 !app/models/**/*.pt
+
+# draws the paper figures read, so a fresh clone can rebuild every figure (about 72 MB)
+!/outputs/runs/ensemble_fm/slopes/*.npz
+!/outputs/fire/*_draws.npz
+!/outputs/fire/*_fits.npz

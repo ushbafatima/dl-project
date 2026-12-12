@@ -19,7 +19,10 @@ def calibration_figure(diag: dict, split: str, path: Path) -> None:
     fig, axes = plt.subplots(1, 3, figsize=(12, 3.8))
     ax = axes[0]
     for i, name in enumerate(SHOWN):
-        ax.plot(LEVELS, diag["coverage_curve"][:, DERIVED_NAMES.index(name)], color=PALETTE[i], lw=1.4, label=name)
+        # 5 palette colours for 6 lines: the extra lines repeat a colour, dashed
+        ls = "-" if i < len(PALETTE) else "--"
+        ax.plot(LEVELS, diag["coverage_curve"][:, DERIVED_NAMES.index(name)], color=PALETTE[i % len(PALETTE)],
+                ls=ls, lw=1.4, label=name)
     ax.plot([0, 1], [0, 1], color=MUTED, ls="--", lw=1)
     ax.set(xlabel="Credible level", ylabel="Empirical coverage", title="Coverage (below diagonal = overconfident)")
     ax.legend(fontsize=7)
