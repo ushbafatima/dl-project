@@ -77,6 +77,10 @@ test_exact `c23cc76ea630d0b1`, test_inner_bias `110f51b4a1f7cb4d`, test_noncircu
 | Bayes factors (dynesty) | `python scripts/bayes_factors.py --repeat 0` (1, 2), then `--combine outputs/runs/dynesty` | `outputs/runs/dynesty/summary.json` |
 | Weakness under systematics | `python scripts/weakness_check.py --runs <run dirs>` | `outputs/weakness/` |
 | Main comparison table | `python scripts/main_table.py` | `outputs/tables/main_comparison.csv`, `paired.csv` |
+| Main table formatted for the paper (markdown and LaTeX) | `python scripts/paper_tables.py` | `outputs/tables/main_comparison_paper.md`, `.tex` |
+| Seed table (3 seeds, mean and spread, next to the ensemble) | same script, from each seed's `metrics.json` | `outputs/tables/seeds_summary.csv` |
+| Loss curves of the 3 seeds | `python scripts/loss_curves.py --runs <3 run dirs> --out outputs/figures/light/loss_curves.png` | `outputs/figures/light/loss_curves.png` |
+| Parameter count of every model | same script, from each `best.pt` | `outputs/tables/parameter_counts.csv` |
 | Overconfidence decomposition | `python scripts/overconfidence_table.py` | `outputs/tables/overconfidence.csv` |
 | Data-sufficiency map | `python scripts/data_sufficiency.py` | `outputs/tables/data_sufficiency*.csv` |
 | GP by inner data | `python scripts/gp_inner_split.py` | `outputs/tables/gp_inner_split.csv` |

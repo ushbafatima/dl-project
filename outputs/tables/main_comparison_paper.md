@@ -1,9 +1,9 @@
 # Main comparison, ready for the paper
 
-Generated from main_comparison.csv. Each cell is the value with its bootstrap 95% interval.
-Conf. wrong = a confident call (P >= 0.95) that is the wrong class. The GP has 495 to 498 galaxies (no physical draw on the rest).
+Each cell is the value with its bootstrap 95% interval, on the first 500 galaxies of each split.
+Conf. wrong = a confident call (P >= 0.95) of the wrong class. The GP has 495 to 498 galaxies.
 
-## Main test set (test, 500 galaxies)
+## Main test set (test)
 
 | Method | 95% cov. (target 0.95) | 68% cov. (target 0.68) | Conf. wrong (%) | Accuracy | AUC | Slope RMSE |
 |---|---|---|---|---|---|---|
@@ -16,7 +16,7 @@ Conf. wrong = a confident call (P >= 0.95) that is the wrong class. The GP has 4
 | Laplace Burkert | 0.33 [0.29, 0.37] | 0.20 [0.16, 0.23] | 29.8 [25.8, 33.9] | 0.55 [0.51, 0.60] | 0.74 [0.70, 0.79] | 0.75 [0.71, 0.78] |
 | GP | 0.90 [0.87, 0.92] | 0.53 [0.49, 0.57] | 2.1 [0.9, 3.7] | 0.77 [0.73, 0.81] | 0.70 [0.65, 0.76] | 1.42 [1.24, 1.61] |
 
-## DC14 haloes (test_dc14, 500 galaxies)
+## DC14 haloes (test_dc14)
 
 | Method | 95% cov. (target 0.95) | 68% cov. (target 0.68) | Conf. wrong (%) | Accuracy | AUC | Slope RMSE |
 |---|---|---|---|---|---|---|
@@ -29,7 +29,7 @@ Conf. wrong = a confident call (P >= 0.95) that is the wrong class. The GP has 4
 | Laplace Burkert | 0.31 [0.28, 0.36] | 0.20 [0.17, 0.24] | 30.8 [25.7, 35.7] | 0.54 [0.48, 0.59] | 0.65 [0.59, 0.70] | 0.70 [0.66, 0.74] |
 | GP | 0.94 [0.92, 0.96] | 0.55 [0.50, 0.59] | 1.7 [0.5, 3.1] | 0.76 [0.71, 0.80] | 0.74 [0.68, 0.80] | 1.43 [1.28, 1.62] |
 
-## Exact (no noise model mismatch) (test_exact, 500 galaxies)
+## Exact (no noise model mismatch) (test_exact)
 
 | Method | 95% cov. (target 0.95) | 68% cov. (target 0.68) | Conf. wrong (%) | Accuracy | AUC | Slope RMSE |
 |---|---|---|---|---|---|---|
@@ -42,7 +42,7 @@ Conf. wrong = a confident call (P >= 0.95) that is the wrong class. The GP has 4
 | Laplace Burkert | 0.34 [0.30, 0.38] | 0.21 [0.18, 0.25] | 26.8 [23.0, 31.1] | 0.59 [0.54, 0.63] | 0.76 [0.72, 0.80] | 0.72 [0.68, 0.77] |
 | GP | 0.85 [0.82, 0.88] | 0.50 [0.46, 0.54] | 3.2 [1.6, 4.8] | 0.75 [0.71, 0.79] | 0.71 [0.66, 0.76] | 1.62 [1.44, 1.81] |
 
-## Inner-bias (test_inner_bias, 500 galaxies)
+## Inner-bias (test_inner_bias)
 
 | Method | 95% cov. (target 0.95) | 68% cov. (target 0.68) | Conf. wrong (%) | Accuracy | AUC | Slope RMSE |
 |---|---|---|---|---|---|---|
@@ -55,7 +55,7 @@ Conf. wrong = a confident call (P >= 0.95) that is the wrong class. The GP has 4
 | Laplace Burkert | 0.30 [0.26, 0.34] | 0.19 [0.16, 0.22] | 25.8 [21.8, 29.8] | 0.56 [0.51, 0.61] | 0.77 [0.73, 0.81] | 0.75 [0.71, 0.79] |
 | GP | 0.87 [0.84, 0.90] | 0.53 [0.49, 0.58] | 2.1 [0.9, 3.5] | 0.75 [0.71, 0.79] | 0.66 [0.61, 0.71] | 1.51 [1.32, 1.74] |
 
-## Non-circular motion (test_noncircular, 500 galaxies)
+## Non-circular motion (test_noncircular)
 
 | Method | 95% cov. (target 0.95) | 68% cov. (target 0.68) | Conf. wrong (%) | Accuracy | AUC | Slope RMSE |
 |---|---|---|---|---|---|---|
